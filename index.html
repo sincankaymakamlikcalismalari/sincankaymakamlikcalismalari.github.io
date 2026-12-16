@@ -188,6 +188,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .btn.pri{background:var(--bd);border-color:var(--bd)}.btn.pri:hover{background:var(--bd2)}
 footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var(--gold)}
 .sheet .sh h2{font-weight:500}
+/* ---- Fotoğraflar ---- */
+.kapak{margin:-18px -18px 0;aspect-ratio:16/9;background:#eee center/cover no-repeat;border-bottom:1px solid var(--line)}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 16px;padding-bottom:4px}
+.gal button{flex:none;width:min(78%,420px);aspect-ratio:4/3;border:0;padding:0;border-radius:10px;overflow:hidden;scroll-snap-align:start;background:#eee}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:6px}
+.fgrid div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eee}
+.fgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.fgrid button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
+.fekle{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;aspect-ratio:1;border:1.5px dashed var(--line2);border-radius:8px;color:var(--mute);font-size:12.5px;cursor:pointer;text-align:center}
+.fekle b{font-size:24px;font-weight:400;color:var(--r)}
+#lb{position:fixed;inset:0;z-index:40;background:rgba(10,10,12,.92);display:grid;place-items:center;padding:16px}
+#lb img{max-width:100%;max-height:100%;border-radius:6px}
 </style>
 </head>
 <body>
@@ -241,10 +254,12 @@ footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var
   <div class="acts"><button class="btn pri" type="submit" id="gBtn" style="width:100%">Giriş yap</button></div>
 </form></div>
 
+<div id="lb" hidden><img alt=""></div>
 <!-- Detay -->
 <div class="dim" id="detDim" hidden><div class="sheet">
   <div class="sh"><h2 id="detBaslik"></h2><button class="x" data-close aria-label="Kapat">×</button></div>
   <div class="meta" id="detTags" style="margin-bottom:14px"></div>
+  <div class="gal" id="detGal" hidden></div>
   <dl id="detDl"></dl>
   <div class="acts" id="detActs"></div>
 </div></div>
@@ -272,7 +287,9 @@ footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var
     <label>Sorumlunun telefonu <small style="color:var(--mute);font-weight:400">(yalnız Kaymakamlık görür)</small><input class="f" name="telefon" type="tel" inputmode="tel" maxlength="20" placeholder="05xx xxx xx xx"></label>
     <label>Sorumlu birim<input class="f" name="sorumlu" maxlength="120"></label>
     <label>Kurumsal iletişim<input class="f" name="iletisim" maxlength="120"></label>
-    <label class="full">Fotoğraf / belge bağlantısı (Drive vb.)<input class="f" name="link" type="url" placeholder="https://"></label>
+    <div class="full"><span style="font-size:13.5px;color:var(--ink2);font-weight:500">Fotoğraflar <small style="color:var(--mute);font-weight:400">(en çok 6; otomatik küçültülür)</small></span>
+      <div class="fgrid" id="fGrid"></div><input type="file" id="fFile" accept="image/*" multiple hidden></div>
+    <label class="full">Belge bağlantısı (Drive vb.)<input class="f" name="link" type="url" placeholder="https://"></label>
   </div>
   <div class="note">Kişisel veri (TC kimlik no, faydalanıcı isimleri vb.) girmeyiniz. Proje bilgileri siteyi açan herkes tarafından görülebilir.</div>
   <div class="err" id="fErr"></div>
@@ -312,7 +329,7 @@ const IKON={
  kutuphane:'<path d="M4 4.5h3.5v15H4zM7.5 6.5H11v13H7.5z"/><path d="m12.8 6.9 3.3-1 4 13.6-3.3 1z"/><path d="M3 20.5h18"/>',
  _:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
 const ikon=uid=>{const k=st.kurumlar.find(x=>x.uid===uid);return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[k?.slug]||IKON._}</svg>`};
-const st={projeler:[],kurumlar:[],user:null,kurumFiltre:'',durumFiltre:'',hazir:false};
+const st={kapak:{},projeler:[],kurumlar:[],user:null,kurumFiltre:'',durumFiltre:'',hazir:false};
 
 /* ---------- Veri katmanı (Firebase) ---------- */
 let api;
@@ -332,7 +349,13 @@ async function firebaseApi(){
     izle:(cb,hata)=>F.onSnapshot(F.collection(db,'projeler'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),hata),
     ekle:async p=>(await F.addDoc(F.collection(db,'projeler'),{...p,olusturma:F.serverTimestamp(),guncelleme:F.serverTimestamp()})).id,
     guncelle:(id,p)=>F.updateDoc(F.doc(db,'projeler',id),{...p,guncelleme:F.serverTimestamp()}),
-    sil:async id=>{try{await F.deleteDoc(F.doc(db,'gizli',id))}catch(e){}return F.deleteDoc(F.doc(db,'projeler',id))},
+    sil:async id=>{try{await F.deleteDoc(F.doc(db,'gizli',id))}catch(e){}
+      try{for(const f of (await F.getDocs(F.query(F.collection(db,'fotolar'),F.where('proje','==',id)))).docs)await F.deleteDoc(f.ref);await F.deleteDoc(F.doc(db,'kapaklar',id))}catch(e){}return F.deleteDoc(F.doc(db,'projeler',id))},
+    fotolar:async id=>(await F.getDocs(F.query(F.collection(db,'fotolar'),F.where('proje','==',id)))).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.sira||0)-(b.sira||0)),
+    fotoEkle:(proje,data,sira)=>F.addDoc(F.collection(db,'fotolar'),{proje,data,sira}),
+    fotoSil:fid=>F.deleteDoc(F.doc(db,'fotolar',fid)),
+    kapaklar:async()=>Object.fromEntries((await F.getDocs(F.collection(db,'kapaklar'))).docs.map(d=>[d.id,d.data().data])),
+    kapakYaz:(id,data)=>data?F.setDoc(F.doc(db,'kapaklar',id),{data}):F.deleteDoc(F.doc(db,'kapaklar',id)),
     gizliYaz:(id,tel)=>F.setDoc(F.doc(db,'gizli',id),{telefon:tel}),
     gizliOku:async id=>{const d=await F.getDoc(F.doc(db,'gizli',id));return d.exists()?d.data():null},
     gizliHepsi:async()=>Object.fromEntries((await F.getDocs(F.collection(db,'gizli'))).docs.map(d=>[d.id,d.data()]))
@@ -360,12 +383,13 @@ function stats(){
 }
 function chips(){
   const say={};st.projeler.forEach(p=>kurumlarOf(p).forEach(u=>say[u]=(say[u]||0)+1));
-  const k=[...st.kurumlar].sort((a,b)=>(say[b.uid]||0)-(say[a.uid]||0)||a.ad.localeCompare(b.ad,'tr'));
+  const k=[...st.kurumlar].sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));
   $('chips').innerHTML=`<button class="chip" data-k="" aria-pressed="${!st.kurumFiltre}">Tümü</button>`+k.map(x=>`<button class="chip" data-k="${esc(x.uid)}" aria-pressed="${st.kurumFiltre===x.uid}">${ikon(x.uid)}${esc(x.ad)}${say[x.uid]?`<em>${say[x.uid]}</em>`:''}</button>`).join('');
 }
 function kart(p){
   const il=Math.max(0,Math.min(100,num(p.ilerleme))),K=kurumlarOf(p);
-  return `<button class="card${st.user&&K.includes(st.user.uid)?' mine':''}" data-id="${esc(p.id)}">
+  const kp=st.kapak[p.id];
+  return `<button class="card${st.user&&K.includes(st.user.uid)?' mine':''}" data-id="${esc(p.id)}">${kp&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(kp)?`<div class="kapak" style="background-image:url(${kp})"></div>`:''}
     <div class="ch"><div class="av">${ikon(K[0])}</div><div><h3>${esc(p.ad)}</h3><small>${esc(adlar(p))}</small></div></div>
     <div class="meta"><span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>${K.length>1?`<span class="ors" title="Ortak kurumlar">${K.slice(1,5).map(u=>`<span>${ikon(u)}</span>`).join('')}</span>`:''}</div>
     ${p.aciklama?`<p class="desc">${esc(p.aciklama)}</p>`:''}
@@ -408,8 +432,12 @@ function detay(p){
     $('silB').onclick=async()=>{if(!confirm(`“${p.ad}” silinsin mi? Bu işlem geri alınamaz.`))return;try{await api.sil(p.id);kapat();toast('Proje silindi.')}catch(e){alert('Silinemedi: '+e.message)}};
   }
   if(st.user?.email===YONETICI&&api.gizliOku)api.gizliOku(p.id).then(g=>{if(g?.telefon&&$('detBaslik').textContent===p.ad)$('detDl').insertAdjacentHTML('beforeend',`<dt>Sorumlu telefonu <small>(gizli)</small></dt><dd><a href="tel:${esc(g.telefon.replace(/[^\d+]/g,''))}">${esc(g.telefon)}</a></dd>`)}).catch(()=>{});
+  const gal=$('detGal');gal.hidden=true;gal.innerHTML='';
+  if(st.kapak[p.id]&&api.fotolar)api.fotolar(p.id).then(L=>{if($('detBaslik').textContent!==p.ad||!L.length)return;gal.innerHTML=L.map(f=>`<button type="button"><img alt="" loading="lazy"></button>`).join('');[...gal.querySelectorAll('img')].forEach((im,i)=>im.src=L[i].data);gal.hidden=false}).catch(()=>{});
   ac('detDim');
 }
+$('detGal').addEventListener('click',e=>{const im=e.target.closest('button')?.querySelector('img');if(!im)return;$('lb').querySelector('img').src=im.src;$('lb').hidden=false});
+$('lb').onclick=()=>{$('lb').hidden=true};
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=st.projeler.find(x=>x.id===c.dataset.id);if(p)detay(p)});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;st.kurumFiltre=c.dataset.k;ciz()});
 $('stats').addEventListener('click',e=>{const c=e.target.closest('.stat');if(!c||c.dataset.d==='__f')return;st.durumFiltre=st.durumFiltre===c.dataset.d?'':c.dataset.d;ciz()});
@@ -429,8 +457,28 @@ function form(p){
   else F.durum.value='Devam ediyor';
   F.telefon.value='';F.telefon.placeholder=p?'Kayıtlı telefon gizli; değiştirmek için yenisini yazın':'05xx xxx xx xx';
   if(p&&yon&&api.gizliOku)api.gizliOku(p.id).then(g=>{if(g?.telefon)F.telefon.value=g.telefon}).catch(()=>{});
+  fState={eski:[],yeni:[],silinen:[]};fCiz();
+  if(p&&api.fotolar)api.fotolar(p.id).then(L=>{if(duzenlenen===p){fState.eski=L;fCiz()}}).catch(()=>{});
   ac('formDim');F.ad.focus();
 }
+let fState={eski:[],yeni:[],silinen:[]};
+function fCiz(){
+  const L=[...fState.eski.map(f=>({k:'e:'+f.id,src:f.data})),...fState.yeni.map((f,i)=>({k:'y:'+i,src:f.data}))];
+  $('fGrid').innerHTML=L.map(f=>`<div><img alt=""><button type="button" data-k="${esc(f.k)}" aria-label="Fotoğrafı kaldır">×</button></div>`).join('')+(L.length<6?`<label class="fekle" for="fFile"><b>+</b>Fotoğraf ekle</label>`:'');
+  [...$('fGrid').querySelectorAll('img')].forEach((im,i)=>im.src=L[i].src);
+}
+$('fGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const [t,v]=b.dataset.k.split(':');
+  if(t==='e'){fState.silinen.push(v);fState.eski=fState.eski.filter(f=>f.id!==v)}else fState.yeni.splice(+v,1);fCiz()});
+function kucult(file,max,q0,limit){return new Promise((ok,no)=>{const u=typeof file==='string'?file:URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=q0,d=c.toDataURL('image/jpeg',q);while(d.length>limit&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q)}ok(d)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Fotoğraf okunamadı'))};im.src=u})}
+$('fFile').addEventListener('change',async e=>{
+  const fs=[...e.target.files];e.target.value='';
+  for(const f of fs){if(fState.eski.length+fState.yeni.length>=6){toast('En çok 6 fotoğraf eklenebilir.');break}
+    try{fState.yeni.push({data:await kucult(f,1280,.78,210000),kapak:await kucult(f,560,.7,48000)});fCiz()}catch(err){toast(err.message)}}
+});
 $('yeniBtn').onclick=()=>form(null);
 F.addEventListener('submit',async e=>{
   e.preventDefault();$('fErr').textContent='';
@@ -447,9 +495,19 @@ F.addEventListener('submit',async e=>{
   const tel=F.telefon.value.trim();
   try{let id;if(duzenlenen){await api.guncelle(duzenlenen.id,d);id=duzenlenen.id}else id=await api.ekle(d);
     if(tel&&id&&api.gizliYaz)await api.gizliYaz(id,tel);
+    if(id&&api.fotoEkle&&(fState.yeni.length||fState.silinen.length)){
+      $('kaydetBtn').textContent='Fotoğraflar yükleniyor…';
+      for(const fid of fState.silinen)await api.fotoSil(fid);
+      let sira=Math.max(0,...fState.eski.map(f=>f.sira||0))+1;
+      for(const f of fState.yeni)await api.fotoEkle(id,f.data,sira++);
+      const ilk=fState.eski[0]||fState.yeni[0];
+      const kp=ilk?(ilk.kapak||await kucult(ilk.data,560,.7,48000)):null;
+      await api.kapakYaz(id,kp);if(kp)st.kapak[id]=kp;else delete st.kapak[id];
+      ciz();
+    }
     kapat();toast('Proje kaydedildi.')}
   catch(err){$('fErr').textContent='Kaydedilemedi: '+(err.code==='permission-denied'?'bu işlem için yetkiniz yok.':err.message)}
-  finally{$('kaydetBtn').disabled=false}
+  finally{$('kaydetBtn').disabled=false;$('kaydetBtn').textContent='Kaydet'}
 });
 
 /* ---------- Giriş ---------- */
@@ -484,6 +542,7 @@ $('excelBtn').onclick=async()=>{
 stats();
 (async()=>{
   try{api=window.__TEST_API__||await firebaseApi()}catch(e){$('list').innerHTML='<div class="empty">Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';return}
+  if(api.kapaklar)api.kapaklar().then(k=>{st.kapak=k;ciz()}).catch(()=>{});
   try{st.kurumlar=(await api.kurumlar()).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))}catch(e){st.kurumlar=[]}
   $('gKurum').innerHTML=st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('')+'<option value="yonetici">Kaymakamlık Proje</option>';
   api.onUser(u=>{st.user=u;kullaniciCiz()});
