@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sincan Kaymakamlığı Çalışmaları</title>
 <meta name="description" content="Sincan Kaymakamlığına bağlı kurumların yürüttüğü projeler.">
-<meta name="theme-color" content="#a3162a">
+<meta name="theme-color" content="#4a0c17">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -140,11 +140,57 @@ textarea.f{height:auto;min-height:100px;padding:10px 12px;resize:vertical}
 footer{border-top:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;padding:22px 0 30px}
 footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- Zarif başlık ---- */
+:root{--gold:#c9a563;--gold2:#e3c98f;--bd:#6e1423;--bd2:#3d0a14}
+.bar0{display:none}
+.mast{position:relative;color:#fff;background:radial-gradient(120% 90% at 85% 0%,#8f1d2e 0%,var(--bd) 38%,var(--bd2) 100%);overflow:hidden;isolation:isolate}
+.mast::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='.8'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate%2845 32 32%29'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3Cpath d='M0 0l12 12M64 0L52 12M0 64l12-12M64 64L52 52'/%3E%3C/g%3E%3C/svg%3E");background-size:64px;opacity:.16;z-index:-1;-webkit-mask-image:linear-gradient(100deg,transparent 15%,#000 75%);mask-image:linear-gradient(100deg,transparent 15%,#000 75%)}
+.mast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 50%,var(--gold) 80%,transparent)}
+.mast .top{background:none;border-bottom:1px solid rgba(227,201,143,.22)}
+.mast .emb{background:transparent;box-shadow:inset 0 0 0 1.5px var(--gold2);}
+.mast .org small{color:var(--gold2)}
+.mast .org b{color:#fff}
+.mast .lnk{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(227,201,143,.55)}
+.mast .lnk:hover{background:rgba(227,201,143,.16);border-color:var(--gold2)}
+.mast .pill{color:var(--gold2)}
+.mast .hero{padding:46px 0 0}
+.mast .eyebrow{color:var(--gold2);display:flex;align-items:center;gap:10px}
+.mast .eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+.mast .hero h1{font-size:48px;color:#fff;font-weight:500;letter-spacing:-.01em}
+.mast .hero h1 em{font-style:italic;color:var(--gold2)}
+.mast .hero p{color:rgba(255,255,255,.78)}
+.mast .stats{margin-top:36px;border:0;border-top:1px solid rgba(227,201,143,.28);border-bottom:0}
+.mast .stat{border-left:1px solid rgba(227,201,143,.22);padding:20px 22px 26px;color:#fff;transition:background .2s}
+.mast .stat:first-child{padding-left:0}
+.mast .stat:not([data-d="__f"]):hover{background:rgba(255,255,255,.04)}
+.mast .stat b{font-size:40px;font-weight:400}
+.mast .stat span{color:rgba(255,255,255,.7);letter-spacing:.02em}
+.mast .stat[aria-pressed=true] b{color:var(--gold2)}
+.mast .stat[aria-pressed=true]::after{background:var(--gold2);bottom:0}
+@media(max-width:640px){.mast .hero{padding:30px 0 0}.mast .hero h1{font-size:33px}.mast .stats{margin-top:24px}.mast .stat{padding:14px 14px 16px}.mast .stat:nth-child(n+3){border-top:1px solid rgba(227,201,143,.22)}.mast .stat b{font-size:30px}}
+/* ---- Kartlar ---- */
+.av{background:linear-gradient(145deg,#8f1d2e,var(--bd2));color:var(--gold2);box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(201,165,99,.45)}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--bd),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{box-shadow:0 18px 40px -18px rgba(61,10,20,.35)}
+.prg .bar i{background:linear-gradient(90deg,var(--bd),var(--gold))}
+.sec h2{display:flex;align-items:center;gap:10px}
+.sec h2::before{content:"";width:9px;height:9px;background:var(--gold);transform:rotate(45deg);flex:none}
+.sec::after{border-top-color:#e3d9c6}
+.chip[aria-pressed=true]{background:var(--bd);border-color:var(--bd);color:#fff}
+.chip[aria-pressed=true] svg.i{color:var(--gold2)}
+.fab{background:linear-gradient(135deg,#8f1d2e,var(--bd2));box-shadow:0 12px 30px -8px rgba(61,10,20,.6),inset 0 0 0 1px rgba(227,201,143,.5)}
+.btn.pri{background:var(--bd);border-color:var(--bd)}.btn.pri:hover{background:var(--bd2)}
+footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var(--gold)}
+.sheet .sh h2{font-weight:500}
 </style>
 </head>
 <body>
 
 <div class="bar0"></div>
+<div class="mast">
 <header class="top"><div class="wrap">
   <div class="nav">
     <div class="emb" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M19.2 9.6a7.6 7.6 0 1 0 0 12.8 6.2 6.2 0 1 1 0-12.8z" fill="#fff"/><polygon points="19.00,16.00 21.43,15.15 21.49,12.58 23.05,14.62 25.51,13.88 24.05,16.00 25.51,18.12 23.05,17.38 21.49,19.42 21.43,16.85" fill="#fff"/></svg></div>
@@ -159,10 +205,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
 <section class="hero"><div class="wrap">
   <p class="eyebrow">PROJE VE FAALİYETLER</p>
-  <h1>Kurumlarımızın Çalışmaları</h1>
+  <h1>Kurumlarımızın <em>Çalışmaları</em></h1>
   <p>İlçemizdeki kamu kurumlarının yürüttüğü projeler, tek bir yerde.</p>
   <div class="stats" id="stats"></div>
 </div></section>
+</div>
 
 <div class="tools"><div class="wrap">
   <div class="srow">
