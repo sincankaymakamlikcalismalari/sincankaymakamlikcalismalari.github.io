@@ -7,8 +7,8 @@
 <meta name="description" content="Sincan Kaymakamlığına bağlı kurumların yürüttüğü projeler.">
 <meta name="theme-color" content="#4a0c17">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-180.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -148,7 +148,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mast::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d8b77a' stroke-width='.8'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate%2845 32 32%29'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3Cpath d='M0 0l12 12M64 0L52 12M0 64l12-12M64 64L52 52'/%3E%3C/g%3E%3C/svg%3E");background-size:64px;opacity:.16;z-index:-1;-webkit-mask-image:linear-gradient(100deg,transparent 15%,#000 75%);mask-image:linear-gradient(100deg,transparent 15%,#000 75%)}
 .mast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold2) 50%,var(--gold) 80%,transparent)}
 .mast .top{background:none;border-bottom:1px solid rgba(227,201,143,.22)}
-.mast .emb{background:transparent;box-shadow:inset 0 0 0 1.5px var(--gold2);}
+.mast .emb{width:60px;height:60px;background:none;box-shadow:none;border-radius:0;display:block}
+.mast .hero{position:relative}
+.mast .hero::before{content:"";position:absolute;right:-40px;top:10px;width:380px;height:380px;background:url(logo-altin.png) center/contain no-repeat;opacity:.09;pointer-events:none}
+@media(max-width:640px){.mast .emb{width:50px;height:50px}.mast .hero::before{width:260px;height:260px;right:-70px;top:0}}
 .mast .org small{color:var(--gold2)}
 .mast .org b{color:#fff}
 .mast .lnk{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(227,201,143,.55)}
@@ -193,7 +196,7 @@ footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var
 <div class="mast">
 <header class="top"><div class="wrap">
   <div class="nav">
-    <div class="emb" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M19.2 9.6a7.6 7.6 0 1 0 0 12.8 6.2 6.2 0 1 1 0-12.8z" fill="#fff"/><polygon points="19.00,16.00 21.43,15.15 21.49,12.58 23.05,14.62 25.51,13.88 24.05,16.00 25.51,18.12 23.05,17.38 21.49,19.42 21.43,16.85" fill="#fff"/></svg></div>
+    <img class="emb" src="logo-altin.png" alt="T.C. Sincan Kaymakamlığı logosu" width="60" height="60">
     <div class="org"><small>T.C.</small><b>Sincan Kaymakamlığı</b></div>
     <div class="who">
       <span class="pill" id="kim" hidden></span>
