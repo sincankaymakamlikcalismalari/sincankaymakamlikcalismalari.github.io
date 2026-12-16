@@ -166,7 +166,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .mast .hero p{color:rgba(255,255,255,.78)}
 .mast .stats{margin-top:36px;border:0;border-top:1px solid rgba(227,201,143,.28);border-bottom:0}
 .mast .stat{border-left:1px solid rgba(227,201,143,.22);padding:20px 22px 26px;color:#fff;transition:background .2s}
-.mast .stat:first-child{padding-left:0}
+.mast .stat:first-child{padding-left:0;border-left:0}
+@media(max-width:640px){.mast .stat:nth-child(odd){border-left:0;padding-left:0}.mast .stat:nth-child(3)[aria-pressed=true]::after{left:0}
+ .who{flex-direction:column;align-items:flex-end;gap:4px}.mast .pill{font-size:12px;order:2;max-width:130px;overflow:hidden;text-overflow:ellipsis}.org b{font-size:15px}}
 .mast .stat:not([data-d="__f"]):hover{background:rgba(255,255,255,.04)}
 .mast .stat b{font-size:40px;font-weight:400}
 .mast .stat span{color:rgba(255,255,255,.7);letter-spacing:.02em}
