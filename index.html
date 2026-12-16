@@ -214,7 +214,6 @@ footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var
 <div class="tools"><div class="wrap">
   <div class="srow">
     <input class="search" id="q" type="search" placeholder="Proje, kurum ya da konu ara" aria-label="Ara">
-    <select class="sel" id="fKat" aria-label="Kategori"><option value="">Tüm kategoriler</option></select>
     <button class="btn" id="excelBtn">Excel'e aktar</button>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Kuruma göre süz"></div>
@@ -253,7 +252,6 @@ footer{background:var(--bd2);color:rgba(255,255,255,.7);border-top:3px solid var
   <div class="form">
     <label class="full">Proje adı *<input class="f" name="ad" required maxlength="160"></label>
     <fieldset id="kurumAlan" class="full kbox"><legend>Projeyi yürüten kurumlar * <small>(birden fazla seçilebilir)</small></legend><div id="kurumSec"></div></fieldset>
-    <label>Kategori *<select class="f" name="kategori" required></select></label>
     <label>Durum *<select class="f" name="durum" required></select></label>
     <label>Başlangıç<input class="f" name="baslangic" type="date"></label>
     <label>Bitiş<input class="f" name="bitis" type="date"></label>
@@ -344,12 +342,11 @@ function kurumlarOf(p){return Array.isArray(p.kurumlar)&&p.kurumlar.length?p.kur
 function adlar(p){const a=kurumlarOf(p).map(kurumAd).filter(Boolean);return a.length?a.join(', '):(p.kurumAd||'')}
 function benimMi(p){return !!st.user&&(st.user.email===YONETICI||kurumlarOf(p).includes(st.user.uid))}
 function filtreli(){
-  const q=$('q').value.trim().toLocaleLowerCase('tr'),kat=$('fKat').value;
+  const q=$('q').value.trim().toLocaleLowerCase('tr');
   return st.projeler.filter(p=>{
     if(st.kurumFiltre&&!kurumlarOf(p).includes(st.kurumFiltre))return false;
     if(st.durumFiltre&&p.durum!==st.durumFiltre)return false;
-    if(kat&&p.kategori!==kat)return false;
-    if(q&&![p.ad,adlar(p),p.mekan,p.zaman,p.kategori,p.hedef,p.ortaklar,p.aciklama,p.gelisme].join(' ').toLocaleLowerCase('tr').includes(q))return false;
+    if(q&&![p.ad,adlar(p),p.mekan,p.zaman,p.hedef,p.ortaklar,p.aciklama,p.gelisme].join(' ').toLocaleLowerCase('tr').includes(q))return false;
     return true;
   }).sort((a,b)=>(b.guncelleme?.seconds||0)-(a.guncelleme?.seconds||0)||String(a.ad).localeCompare(String(b.ad),'tr'));
 }
@@ -367,7 +364,7 @@ function kart(p){
   const il=Math.max(0,Math.min(100,num(p.ilerleme))),K=kurumlarOf(p);
   return `<button class="card${st.user&&K.includes(st.user.uid)?' mine':''}" data-id="${esc(p.id)}">
     <div class="ch"><div class="av">${ikon(K[0])}</div><div><h3>${esc(p.ad)}</h3><small>${esc(adlar(p))}</small></div></div>
-    <div class="meta"><span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>${p.kategori?`<span class="kat">${esc(p.kategori)}</span>`:''}${K.length>1?`<span class="ors" title="Ortak kurumlar">${K.slice(1,5).map(u=>`<span>${ikon(u)}</span>`).join('')}</span>`:''}</div>
+    <div class="meta"><span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>${K.length>1?`<span class="ors" title="Ortak kurumlar">${K.slice(1,5).map(u=>`<span>${ikon(u)}</span>`).join('')}</span>`:''}</div>
     ${p.aciklama?`<p class="desc">${esc(p.aciklama)}</p>`:''}
     <div class="prg"><span>%${il}</span><div class="bar" aria-label="İlerleme %${il}"><i style="width:${il}%"></i></div>${num(p.faydalanici)?`<span>${tl(num(p.faydalanici))} kişi</span>`:''}</div>
   </button>`;
@@ -389,10 +386,10 @@ const kapat=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);doc
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
-const ALAN=[['kurumAd','Kurumlar'],['kategori','Kategori'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Fotoğraf / belge'],['guncelleme','Son güncelleme']];
+const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Fotoğraf / belge'],['guncelleme','Son güncelleme']];
 function detay(p){
   $('detBaslik').textContent=p.ad;
-  $('detTags').innerHTML=`<span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`+(p.kategori?`<span class="kat">${esc(p.kategori)}</span>`:'');
+  $('detTags').innerHTML=`<span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`;
   $('detDl').innerHTML=ALAN.map(([k,l])=>{
     let v=k==='kurumAd'?adlar(p):p[k];
     if(k==='baslangic'||k==='bitis')v=tarih(v);
@@ -413,12 +410,11 @@ function detay(p){
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=st.projeler.find(x=>x.id===c.dataset.id);if(p)detay(p)});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;st.kurumFiltre=c.dataset.k;ciz()});
 $('stats').addEventListener('click',e=>{const c=e.target.closest('.stat');if(!c||c.dataset.d==='__f')return;st.durumFiltre=st.durumFiltre===c.dataset.d?'':c.dataset.d;ciz()});
-$('q').addEventListener('input',ciz);$('fKat').addEventListener('change',ciz);
-opts($('fKat'),KATEGORI,'Tüm kategoriler');
+$('q').addEventListener('input',ciz);
 
 /* ---------- Form ---------- */
 const F=$('pForm');let duzenlenen=null;
-opts(F.kategori,KATEGORI,'');opts(F.durum,DURUM,null);opts(F.finansman,FINANS.slice(1),'');
+opts(F.durum,DURUM,null);opts(F.finansman,FINANS.slice(1),'');
 function form(p){
   duzenlenen=p||null;F.reset();$('fErr').textContent='';
   $('formBaslik').textContent=p?'Projeyi düzenle':'Yeni proje';
@@ -426,7 +422,7 @@ function form(p){
   const sec=p?kurumlarOf(p):(yon?[]:[st.user.uid]);
   const kilit=yon?null:(p?p.uid:st.user.uid);
   $('kurumSec').innerHTML=[...st.kurumlar].sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).map(k=>`<label class="kc"><input type="checkbox" value="${esc(k.uid)}"${sec.includes(k.uid)?' checked':''}${k.uid===kilit?' disabled':''}>${ikon(k.uid)}<span>${esc(k.ad)}</span></label>`).join('');
-  if(p)['ad','kategori','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>{if(F[k])F[k].value=p[k]??''});
+  if(p)['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>{if(F[k])F[k].value=p[k]??''});
   else F.durum.value='Devam ediyor';
   F.telefon.value='';F.telefon.placeholder=p?'Kayıtlı telefon gizli; değiştirmek için yenisini yazın':'05xx xxx xx xx';
   if(p&&yon&&api.gizliOku)api.gizliOku(p.id).then(g=>{if(g?.telefon)F.telefon.value=g.telefon}).catch(()=>{});
@@ -435,7 +431,7 @@ function form(p){
 $('yeniBtn').onclick=()=>form(null);
 F.addEventListener('submit',async e=>{
   e.preventDefault();$('fErr').textContent='';
-  const d={};['ad','kategori','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>d[k]=F[k].value.trim());
+  const d={};['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>d[k]=F[k].value.trim());
   if(d.baslangic&&d.bitis&&d.bitis<d.baslangic){$('fErr').textContent='Bitiş tarihi başlangıçtan önce olamaz.';return}
   if(d.link&&!/^https:\/\//i.test(d.link)){$('fErr').textContent='Bağlantı https:// ile başlamalı.';return}
   const yon=st.user.email===YONETICI;
@@ -472,8 +468,8 @@ function kullaniciCiz(){
 /* ---------- Excel ---------- */
 $('excelBtn').onclick=async()=>{
   const yon=st.user?.email===YONETICI;let G={};if(yon&&api.gizliHepsi)try{G=await api.gizliHepsi()}catch(e){}
-  const B=['Kurum','Proje','Kategori','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
-  const K=['kurumAd','ad','kategori','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'];
+  const B=['Kurum','Proje','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
+  const K=['kurumAd','ad','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'];
   const h=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const csv='﻿'+B.map(h).join(';')+'\r\n'+filtreli().map(p=>K.map(k=>h(k==='kurumAd'?adlar(p):p[k])).concat(yon?[h(G[p.id]?.telefon)]:[]).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
