@@ -2,23 +2,365 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sincan Kaymakamlığı – Kurum Projeleri</title>
-<meta name="description" content="Sincan Kaymakamlığına bağlı kurumların projelerini topladığı portal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sincan Kaymakamlığı Çalışmaları</title>
+<meta name="description" content="Sincan Kaymakamlığına bağlı kurumların yürüttüğü projeler.">
 <meta name="theme-color" content="#b3121f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kurum Projeleri">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;background:#b3121f}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
-  .y{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 18px system-ui,sans-serif}
+:root{--bg:#f6f3ee;--ink:#14161a;--mute:#5e646e;--line:#e6e0d6;--card:#fff;--r:#b3121f;--rd:#8e0e18;--soft:#fbeaea;
+  --g:#1f8a4c;--gs:#e4f4ea;--b:#1f5fa8;--bs:#e6effa;--y:#a8650c;--ys:#fdf1dc;--x:#6b7280;--xs:#eef0f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* Başlık bandı */
+.top{background:linear-gradient(140deg,#c8162a,#b3121f 50%,#8e0e18);color:#fff;padding:18px 0 22px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px rgba(120,10,20,.18)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;flex:none;border-radius:50%;background:#fff;color:var(--r);display:grid;place-items:center;font:700 20px "Space Grotesk",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.brand b{display:block;font:700 24px/1.15 "Space Grotesk",sans-serif}
+.brand span{font-size:15px;opacity:.92}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+button.pill:hover{background:rgba(255,255,255,.28)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:14px;padding:10px 12px;text-align:left}
+.stat b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif}
+.stat span{font-size:13px;line-height:1.2;display:block;opacity:.95}
+.stat[aria-pressed=true]{background:#fff;color:var(--ink)}
+@media(max-width:560px){.brand b{font-size:19px}.brand span{font-size:13.5px}.logo{width:46px;height:46px;font-size:17px}.stat b{font-size:21px}.stat{padding:8px 9px}.stat span{font-size:12px}.who{width:100%;justify-content:flex-start;margin-top:10px}.brand{flex-wrap:wrap}}
+
+/* Araçlar */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 6px}
+.srow{display:flex;gap:8px;flex-wrap:wrap}
+.search{flex:1 1 220px;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--card)}
+.sel{flex:1 1 150px;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:15px;max-width:100%}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--r);color:#fff;border-color:var(--r)}
+.btn.pri:hover{background:var(--rd)}
+.btn.del{color:var(--r)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chip{flex:none;height:38px;padding:0 15px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Kartlar */
+main{padding:6px 0 90px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 10px}
+.sec h2{font-size:20px}
+.sec span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .12s,box-shadow .12s;width:100%}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.ch{display:flex;gap:12px;align-items:flex-start}
+.av{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 15px "Space Grotesk",sans-serif;background:var(--soft);color:var(--r)}
+.ch h3{font-size:17px;font-weight:600}
+.ch small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--xs);color:var(--x);white-space:nowrap}
+.t-Devam{background:var(--bs);color:var(--b)}.t-Tamamlandı{background:var(--gs);color:var(--g)}.t-Planlama{background:var(--xs);color:var(--x)}.t-Askıda{background:var(--ys);color:var(--y)}.t-İptal{background:var(--soft);color:var(--r)}
+.desc{color:var(--mute);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.bar{height:7px;border-radius:4px;background:#efe9df;overflow:hidden}.bar i{display:block;height:100%;background:var(--r);border-radius:4px}
+.cf{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.mine{border-color:#e9b8bc;box-shadow:0 0 0 2px #fbeaea}
+.empty{padding:40px 16px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.fab{position:fixed;right:18px;bottom:18px;height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--r);color:#fff;font-weight:700;font-size:16px;box-shadow:0 8px 24px rgba(140,10,20,.35);z-index:8}
+
+/* Sayfa (alttan açılan) */
+.dim{position:fixed;inset:0;background:rgba(15,18,25,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.dim{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+@media(min-width:720px){.sheet{border-radius:20px}}
+.sh{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sh h2{font-size:22px;flex:1}
+.x{border:0;background:var(--xs);width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;flex:none}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.form .full{grid-column:1/-1}
+.f{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+textarea.f{height:auto;min-height:100px;padding:10px 12px;resize:vertical}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.err{color:var(--r);font-size:14px;min-height:20px;margin-top:6px}
+.note{font-size:13.5px;color:var(--mute);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:30;font-size:14.5px}
+.load{padding:40px;text-align:center;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="y">Yükleniyor…</div>
-<iframe src="https://www.jotform.com/app/263493173570966" title="Sincan Kaymakamlığı Kurum Projeleri" allow="camera; geolocation; fullscreen" allowfullscreen></iframe>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="logo">SK</div>
+    <div><b>T.C. Sincan Kaymakamlığı</b><span>Kurumlarımızın Çalışmaları</span></div>
+    <div class="who">
+      <span class="pill" id="kim" hidden></span>
+      <button class="pill" id="girisBtn">Kurum girişi</button>
+      <button class="pill" id="cikisBtn" hidden>Çıkış</button>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+  <div class="srow">
+    <input class="search" id="q" type="search" placeholder="Proje, kurum ya da konu ara" aria-label="Ara">
+    <select class="sel" id="fKat" aria-label="Kategori"><option value="">Tüm kategoriler</option></select>
+    <button class="btn" id="excelBtn">Excel'e aktar</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Kuruma göre süz"></div>
+</div></div>
+
+<main><div class="wrap">
+  <div id="list"><div class="load">Projeler yükleniyor…</div></div>
+</div></main>
+<footer>Sincan Kaymakamlığı · Kurum projeleri portalı</footer>
+
+<button class="fab" id="yeniBtn" hidden>+ Yeni proje</button>
+
+<!-- Giriş -->
+<div class="dim" id="girisDim" hidden><form class="sheet" id="girisForm" style="max-width:440px">
+  <div class="sh"><h2>Kurum girişi</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></div>
+  <p style="margin:0 0 12px;color:var(--mute)">Kurumunuzu seçip size iletilen şifreyi girin. Giriş yapınca kendi kurumunuzun projelerini ekleyip düzenleyebilirsiniz.</p>
+  <div class="form" style="grid-template-columns:1fr">
+    <label>Kurum<select class="f" id="gKurum" required></select></label>
+    <label>Şifre<input class="f" id="gSifre" type="password" autocomplete="current-password" required></label>
+  </div>
+  <div class="err" id="gErr"></div>
+  <div class="acts"><button class="btn pri" type="submit" id="gBtn" style="width:100%">Giriş yap</button></div>
+</form></div>
+
+<!-- Detay -->
+<div class="dim" id="detDim" hidden><div class="sheet">
+  <div class="sh"><h2 id="detBaslik"></h2><button class="x" data-close aria-label="Kapat">×</button></div>
+  <div class="meta" id="detTags" style="margin-bottom:14px"></div>
+  <dl id="detDl"></dl>
+  <div class="acts" id="detActs"></div>
+</div></div>
+
+<!-- Form -->
+<div class="dim" id="formDim" hidden><form class="sheet" id="pForm">
+  <div class="sh"><h2 id="formBaslik">Yeni proje</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></div>
+  <div class="form">
+    <label class="full">Proje adı *<input class="f" name="ad" required maxlength="160"></label>
+    <label id="kurumAlan" class="full" hidden>Kurum<select class="f" name="uidSec"></select></label>
+    <label>Kategori *<select class="f" name="kategori" required></select></label>
+    <label>Durum *<select class="f" name="durum" required></select></label>
+    <label>Başlangıç<input class="f" name="baslangic" type="date"></label>
+    <label>Bitiş<input class="f" name="bitis" type="date"></label>
+    <label>İlerleme (%)<input class="f" name="ilerleme" type="number" min="0" max="100" step="5"></label>
+    <label>Faydalanıcı sayısı<input class="f" name="faydalanici" type="number" min="0"></label>
+    <label>Bütçe (TL)<input class="f" name="butce" type="number" min="0" step="any"></label>
+    <label>Finansman<select class="f" name="finansman"></select></label>
+    <label class="full">Hedef kitle<input class="f" name="hedef" maxlength="200"></label>
+    <label class="full">İş birliği yapılan kurumlar<input class="f" name="ortaklar" maxlength="300"></label>
+    <label class="full">Proje tanımı ve amacı<textarea class="f" name="aciklama" maxlength="3000"></textarea></label>
+    <label class="full">Son gelişmeler / yapılan faaliyetler<textarea class="f" name="gelisme" maxlength="3000"></textarea></label>
+    <label>Proje sorumlusu (birim)<input class="f" name="sorumlu" maxlength="120"></label>
+    <label>Kurumsal iletişim<input class="f" name="iletisim" maxlength="120"></label>
+    <label class="full">Fotoğraf / belge bağlantısı (Drive vb.)<input class="f" name="link" type="url" placeholder="https://"></label>
+  </div>
+  <div class="note">Kişisel veri (TC kimlik no, faydalanıcı isimleri vb.) girmeyiniz. Proje bilgileri siteyi açan herkes tarafından görülebilir.</div>
+  <div class="err" id="fErr"></div>
+  <div class="acts"><button class="btn" type="button" data-close>Vazgeç</button><button class="btn pri" type="submit" id="kaydetBtn">Kaydet</button></div>
+</form></div>
+
+<script type="module">
+{
+const KATEGORI=['Eğitim','Sağlık','Sosyal Hizmetler','Aile ve Kadın','Gençlik ve Spor','Kültür ve Sanat','Din Hizmetleri','Güvenlik ve Asayiş','Bağımlılıkla Mücadele','Altyapı ve Yatırım','Çevre','Tarım ve Hayvancılık','İstihdam ve Mesleki Eğitim','Afet ve Acil Durum','Dijital Dönüşüm','Diğer'];
+const DURUM=['Planlama','Devam ediyor','Tamamlandı','Askıda','İptal'];
+const FINANS=['','Kurum bütçesi','Bakanlık / Genel Müdürlük','Valilik / İl Özel İdaresi','Ankara Kalkınma Ajansı','SODES / Sosyal destek','Avrupa Birliği','Belediye','Hayırsever / Bağış','Özel sektör / Sponsor','Karma','Yok','Diğer'];
+const DOMAIN='@sincan-calismalari.app';
+const YONETICI='yonetici'+DOMAIN;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
+const tl=n=>n?Math.round(n).toLocaleString('tr-TR'):'–';
+const tarih=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}.${m[2]}.${m[1]}`:'–'};
+const bas=s=>String(s||'').split(/\s+/).filter(w=>w&&!/^(ve|ilçe|müdürlüğü|i̇lçe)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('tr')||'?';
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)};
+const opts=(sel,arr,bos)=>{sel.innerHTML=(bos!=null?`<option value="">${esc(bos)}</option>`:'')+arr.map(a=>`<option>${esc(a)}</option>`).join('')};
+
+const st={projeler:[],kurumlar:[],user:null,kurumFiltre:'',durumFiltre:'',hazir:false};
+
+/* ---------- Veri katmanı (Firebase) ---------- */
+let api;
+async function firebaseApi(){
+  const V='10.12.2';
+  const [{initializeApp},A,F]=await Promise.all([
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
+  const app=initializeApp({apiKey:"AIzaSyBZdi_1TgcWNfQgKFRsjSvusA9UUOmuuII",authDomain:"sincan-calismalari.firebaseapp.com",projectId:"sincan-calismalari",storageBucket:"sincan-calismalari.firebasestorage.app",messagingSenderId:"946353129142",appId:"1:946353129142:web:378038aa24d0df8ccf0817"});
+  const auth=A.getAuth(app),db=F.getFirestore(app);
+  return {
+    onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email}:null)),
+    login:(slug,pw)=>A.signInWithEmailAndPassword(auth,slug+DOMAIN,pw),
+    logout:()=>A.signOut(auth),
+    kurumlar:async()=>(await F.getDocs(F.collection(db,'kurumlar'))).docs.map(d=>({uid:d.id,...d.data()})),
+    izle:(cb,hata)=>F.onSnapshot(F.collection(db,'projeler'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),hata),
+    ekle:p=>F.addDoc(F.collection(db,'projeler'),{...p,olusturma:F.serverTimestamp(),guncelleme:F.serverTimestamp()}),
+    guncelle:(id,p)=>F.updateDoc(F.doc(db,'projeler',id),{...p,guncelleme:F.serverTimestamp()}),
+    sil:id=>F.deleteDoc(F.doc(db,'projeler',id))
+  };
+}
+
+/* ---------- Çizim ---------- */
+function kurumAd(uid){return st.kurumlar.find(k=>k.uid===uid)?.ad||''}
+function benimMi(p){return st.user&&(st.user.email===YONETICI||p.uid===st.user.uid)}
+function filtreli(){
+  const q=$('q').value.trim().toLocaleLowerCase('tr'),kat=$('fKat').value;
+  return st.projeler.filter(p=>{
+    if(st.kurumFiltre&&p.uid!==st.kurumFiltre)return false;
+    if(st.durumFiltre&&p.durum!==st.durumFiltre)return false;
+    if(kat&&p.kategori!==kat)return false;
+    if(q&&![p.ad,p.kurumAd,p.kategori,p.hedef,p.ortaklar,p.aciklama,p.gelisme].join(' ').toLocaleLowerCase('tr').includes(q))return false;
+    return true;
+  }).sort((a,b)=>(b.guncelleme?.seconds||0)-(a.guncelleme?.seconds||0)||String(a.ad).localeCompare(String(b.ad),'tr'));
+}
+function stats(){
+  const P=st.kurumFiltre?st.projeler.filter(p=>p.uid===st.kurumFiltre):st.projeler;
+  const s=[['','Toplam proje',P.length],['Devam ediyor','Devam eden',P.filter(p=>p.durum==='Devam ediyor').length],['Tamamlandı','Tamamlanan',P.filter(p=>p.durum==='Tamamlandı').length],['__f','Faydalanıcı',tl(P.reduce((t,p)=>t+num(p.faydalanici),0))]];
+  $('stats').innerHTML=s.map(([k,l,v])=>`<button class="stat" data-d="${esc(k)}" aria-pressed="${k!=='__f'&&st.durumFiltre===k&&!!k}"><b>${esc(v)}</b><span>${l}</span></button>`).join('');
+}
+function chips(){
+  const say={};st.projeler.forEach(p=>say[p.uid]=(say[p.uid]||0)+1);
+  const k=[...st.kurumlar].sort((a,b)=>(say[b.uid]||0)-(say[a.uid]||0)||a.ad.localeCompare(b.ad,'tr'));
+  $('chips').innerHTML=`<button class="chip" data-k="" aria-pressed="${!st.kurumFiltre}">Tümü</button>`+k.map(x=>`<button class="chip" data-k="${esc(x.uid)}" aria-pressed="${st.kurumFiltre===x.uid}">${esc(x.ad)}${say[x.uid]?` · ${say[x.uid]}`:''}</button>`).join('');
+}
+function kart(p){
+  const il=Math.max(0,Math.min(100,num(p.ilerleme)));
+  return `<button class="card${st.user&&p.uid===st.user.uid?' mine':''}" data-id="${esc(p.id)}">
+    <div class="ch"><div class="av">${esc(bas(p.kurumAd))}</div><div><h3>${esc(p.ad)}</h3><small>${esc(p.kurumAd)}</small></div></div>
+    <div class="meta"><span class="tag t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>${p.kategori?`<span class="tag">${esc(p.kategori)}</span>`:''}</div>
+    ${p.aciklama?`<p class="desc">${esc(p.aciklama)}</p>`:''}
+    <div class="bar" aria-label="İlerleme %${il}"><i style="width:${il}%"></i></div>
+    <div class="cf"><span>İlerleme %${il}</span><span>${num(p.faydalanici)?tl(num(p.faydalanici))+' faydalanıcı':''}</span></div>
+  </button>`;
+}
+function ciz(){
+  stats();chips();
+  if(!st.hazir)return;
+  const L=filtreli();
+  if(!st.projeler.length){$('list').innerHTML=`<div class="empty">Henüz proje girilmemiş. Kurumlar “Kurum girişi” ile giriş yapıp proje ekleyebilir.</div>`;return}
+  if(!L.length){$('list').innerHTML=`<div class="empty">Bu süzgece uyan proje yok.</div>`;return}
+  const bitti=L.filter(p=>p.durum==='Tamamlandı'||p.durum==='İptal'),acik=L.filter(p=>!bitti.includes(p));
+  $('list').innerHTML=(acik.length?`<div class="sec"><h2>Süren çalışmalar</h2><span>${acik.length} proje</span></div><div class="grid">${acik.map(kart).join('')}</div>`:'')
+    +(bitti.length?`<div class="sec"><h2>Tamamlanan çalışmalar</h2><span>${bitti.length} proje</span></div><div class="grid">${bitti.map(kart).join('')}</div>`:'');
+}
+
+/* ---------- Pencereler ---------- */
+const ac=id=>{$(id).hidden=false;document.body.style.overflow='hidden'};
+const kapat=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);document.body.style.overflow=''};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
+
+const ALAN=[['kurumAd','Kurum'],['kategori','Kategori'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','İş birliği'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Fotoğraf / belge'],['guncelleme','Son güncelleme']];
+function detay(p){
+  $('detBaslik').textContent=p.ad;
+  $('detTags').innerHTML=`<span class="tag t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`+(p.kategori?`<span class="tag">${esc(p.kategori)}</span>`:'');
+  $('detDl').innerHTML=ALAN.map(([k,l])=>{
+    let v=p[k];
+    if(k==='baslangic'||k==='bitis')v=tarih(v);
+    else if(k==='butce'||k==='faydalanici')v=tl(num(v));
+    else if(k==='ilerleme')v='%'+Math.max(0,Math.min(100,num(v)));
+    else if(k==='guncelleme')v=v?.toDate?v.toDate().toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}):'–';
+    if(k==='link'&&/^https:\/\//i.test(v||''))return `<dt>${l}</dt><dd><a href="${esc(v)}" target="_blank" rel="noopener">Bağlantıyı aç</a></dd>`;
+    return v&&v!=='–'?`<dt>${l}</dt><dd>${esc(v)}</dd>`:'';
+  }).join('');
+  $('detActs').innerHTML=benimMi(p)?`<button class="btn del" id="silB">Sil</button><span style="flex:1"></span><button class="btn pri" id="duzB">Düzenle</button>`:`<button class="btn" data-close>Kapat</button>`;
+  if(benimMi(p)){
+    $('duzB').onclick=()=>{kapat();form(p)};
+    $('silB').onclick=async()=>{if(!confirm(`“${p.ad}” silinsin mi? Bu işlem geri alınamaz.`))return;try{await api.sil(p.id);kapat();toast('Proje silindi.')}catch(e){alert('Silinemedi: '+e.message)}};
+  }
+  ac('detDim');
+}
+$('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=st.projeler.find(x=>x.id===c.dataset.id);if(p)detay(p)});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;st.kurumFiltre=c.dataset.k;ciz()});
+$('stats').addEventListener('click',e=>{const c=e.target.closest('.stat');if(!c||c.dataset.d==='__f')return;st.durumFiltre=st.durumFiltre===c.dataset.d?'':c.dataset.d;ciz()});
+$('q').addEventListener('input',ciz);$('fKat').addEventListener('change',ciz);
+opts($('fKat'),KATEGORI,'Tüm kategoriler');
+
+/* ---------- Form ---------- */
+const F=$('pForm');let duzenlenen=null;
+opts(F.kategori,KATEGORI,'');opts(F.durum,DURUM,null);opts(F.finansman,FINANS.slice(1),'');
+function form(p){
+  duzenlenen=p||null;F.reset();$('fErr').textContent='';
+  $('formBaslik').textContent=p?'Projeyi düzenle':'Yeni proje';
+  const yon=st.user?.email===YONETICI;
+  $('kurumAlan').hidden=!yon;
+  if(yon){F.uidSec.innerHTML=st.kurumlar.map(k=>`<option value="${esc(k.uid)}">${esc(k.ad)}</option>`).join('');F.uidSec.value=p?.uid||st.kurumlar[0]?.uid||''}
+  if(p)['ad','kategori','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','iletisim','link'].forEach(k=>{if(F[k])F[k].value=p[k]??''});
+  else F.durum.value='Devam ediyor';
+  ac('formDim');F.ad.focus();
+}
+$('yeniBtn').onclick=()=>form(null);
+F.addEventListener('submit',async e=>{
+  e.preventDefault();$('fErr').textContent='';
+  const d={};['ad','kategori','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','iletisim','link'].forEach(k=>d[k]=F[k].value.trim());
+  if(d.baslangic&&d.bitis&&d.bitis<d.baslangic){$('fErr').textContent='Bitiş tarihi başlangıçtan önce olamaz.';return}
+  if(d.link&&!/^https:\/\//i.test(d.link)){$('fErr').textContent='Bağlantı https:// ile başlamalı.';return}
+  const yon=st.user.email===YONETICI;
+  d.uid=yon?F.uidSec.value:(duzenlenen?duzenlenen.uid:st.user.uid);
+  d.kurumAd=kurumAd(d.uid);
+  $('kaydetBtn').disabled=true;
+  try{duzenlenen?await api.guncelle(duzenlenen.id,d):await api.ekle(d);kapat();toast('Proje kaydedildi.')}
+  catch(err){$('fErr').textContent='Kaydedilemedi: '+(err.code==='permission-denied'?'bu işlem için yetkiniz yok.':err.message)}
+  finally{$('kaydetBtn').disabled=false}
+});
+
+/* ---------- Giriş ---------- */
+$('girisBtn').onclick=()=>{$('gErr').textContent='';$('gSifre').value='';ac('girisDim');};
+$('girisForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('gErr').textContent='';$('gBtn').disabled=true;$('gBtn').textContent='Kontrol ediliyor…';
+  try{await api.login($('gKurum').value,$('gSifre').value);kapat();toast('Hoş geldiniz.')}
+  catch(err){$('gErr').textContent=/invalid|wrong|user-not-found/.test(err.code||'')?'Şifre hatalı.':(err.code==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'Giriş yapılamadı: '+err.message)}
+  finally{$('gBtn').disabled=false;$('gBtn').textContent='Giriş yap'}
+});
+$('cikisBtn').onclick=()=>api.logout().then(()=>toast('Çıkış yapıldı.'));
+function kullaniciCiz(){
+  const u=st.user,yon=u?.email===YONETICI;
+  $('girisBtn').hidden=!!u;$('cikisBtn').hidden=!u;$('yeniBtn').hidden=!u;$('kim').hidden=!u;
+  if(u)$('kim').textContent=yon?'Yönetici':(kurumAd(u.uid)||'Kurum');
+  ciz();
+}
+
+/* ---------- Excel ---------- */
+$('excelBtn').onclick=()=>{
+  const B=['Kurum','Proje','Kategori','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Hedef kitle','İş birliği','Tanım','Son gelişmeler','Sorumlu','İletişim','Bağlantı'];
+  const K=['kurumAd','ad','kategori','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','iletisim','link'];
+  const h=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const csv='﻿'+B.map(h).join(';')+'\r\n'+filtreli().map(p=>K.map(k=>h(p[k])).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const d=new Date();a.download=`sincan-projeler-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.csv`;
+  document.body.append(a);a.click();a.remove();
+};
+
+/* ---------- Başlat ---------- */
+stats();
+(async()=>{
+  try{api=window.__TEST_API__||await firebaseApi()}catch(e){$('list').innerHTML='<div class="empty">Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';return}
+  try{st.kurumlar=(await api.kurumlar()).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))}catch(e){st.kurumlar=[]}
+  $('gKurum').innerHTML=st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('')+'<option value="yonetici">Kaymakamlık (Yönetici)</option>';
+  api.onUser(u=>{st.user=u;kullaniciCiz()});
+  const t=setTimeout(()=>{if(!st.hazir)$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'},10000);
+  api.izle(p=>{clearTimeout(t);st.projeler=p;st.hazir=true;ciz()},()=>{clearTimeout(t);$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'});
+})();
+}
+</script>
 </body>
 </html>
