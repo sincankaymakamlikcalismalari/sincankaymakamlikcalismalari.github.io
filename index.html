@@ -127,6 +127,7 @@ dl{display:grid;grid-template-columns:160px 1fr;margin:0;border-top:1px solid va
 dt,dd{padding:11px 0;border-bottom:1px solid var(--line)}
 dt{color:var(--mute);font-size:13.5px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 dd a{color:var(--r)}
+dd.bos{color:var(--mute)}
 @media(max-width:560px){dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:0}dd{padding-top:2px}}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -504,7 +505,7 @@ const kapat=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);doc
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
-const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Fotoğraf / belge'],['guncelleme','Son güncelleme']];
+const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Belge bağlantısı'],['guncelleme','Son güncelleme']];
 function detay(p){
   $('detBaslik').textContent=bb(p.ad);
   $('detTags').innerHTML=`<span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`;
@@ -515,7 +516,7 @@ function detay(p){
     else if(k==='ilerleme')v='%'+Math.max(0,Math.min(100,num(v)));
     else if(k==='guncelleme')v=v?.toDate?v.toDate().toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}):'–';
     if(k==='link'&&/^https:\/\//i.test(v||''))return `<dt>${l}</dt><dd><a href="${esc(v)}" target="_blank" rel="noopener">Bağlantıyı aç</a></dd>`;
-    return v&&v!=='–'?`<dt>${l}</dt><dd>${esc(v)}</dd>`:'';
+    return v&&v!=='–'?`<dt>${l}</dt><dd>${esc(v)}</dd>`:`<dt>${l}</dt><dd class="bos">–</dd>`;
   }).join('');
   $('detActs').innerHTML=benimMi(p)?`<button class="btn del" id="silB">Sil</button><span style="flex:1"></span><button class="btn pri" id="duzB">Düzenle</button>`:`<button class="btn" data-close>Kapat</button>`;
   if(benimMi(p)){
