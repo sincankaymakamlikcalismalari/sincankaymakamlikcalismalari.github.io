@@ -259,6 +259,11 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 .push{border:1px solid #e3d3b0;background:#fffbf1;border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:14px}
 .push .btn{margin-top:8px;height:40px}
 @media(max-width:640px){.who{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:170px}.mast .pill{width:100%;text-align:right}}
+.izin{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.izin summary{cursor:pointer}
+.izin ul{list-style:none;margin:8px 0 0;padding:0}
+.izin li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.izin em{font-style:normal;color:var(--mute);white-space:nowrap}.izin em.ac{color:var(--g);font-weight:600}
 </style>
 </head>
 <body>
@@ -333,6 +338,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 <div class="dim" id="zilDim" hidden><div class="sheet" style="max-width:560px">
   <div class="sh"><h2>Bildirimler</h2><button type="button" class="x" data-close aria-label="Kapat">×</button></div>
   <div id="pushKutu"></div>
+  <div id="izinKutu" hidden></div>
   <ul class="bl" id="zilList"></ul>
 </div></div>
 <!-- Detay -->
@@ -663,6 +669,12 @@ function zilCiz(){
   const g=gorulen(),n=bildirimler().filter(x=>x.t>g).length;
   $('zilSay').hidden=!n;$('zilSay').textContent=n>9?'9+':n;
 }
+async function izinCiz(){
+  const k=$('izinKutu');k.hidden=st.user?.email!==YONETICI;if(k.hidden)return;
+  let K=st.kurumlar;try{K=(await api.kurumlar()).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))}catch(e){}
+  const acik=K.filter(x=>x.bildirim>0).length;
+  k.innerHTML=`<details class="izin"><summary>Bildirim izni veren kurumlar: <b>${acik} / ${K.length}</b></summary><ul>${K.map(x=>`<li><span>${esc(x.ad)}</span>${x.bildirim>0?`<em class="ac">Açık · ${x.bildirim} cihaz</em>`:'<em>Kapalı</em>'}</li>`).join('')}</ul></details>`;
+}
 const pushVar=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushKutuCiz(){
   const k=$('pushKutu');
@@ -688,7 +700,7 @@ $('zilBtn').onclick=()=>{
   $('zilList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=L[+b.dataset.i];
     if(x.proje){const p=st.projeler.find(q=>q.id===x.proje);kapatIc();if(p)detay(p);else kapat()}else{kapat();$('duyBolum').scrollIntoView({behavior:'smooth'})}};
   try{localStorage.setItem(gorKey(),String(Math.floor(Date.now()/1000)))}catch(e){}
-  zilCiz();pushKutuCiz();ac('zilDim');
+  zilCiz();pushKutuCiz();izinCiz();ac('zilDim');
 };
 function hashAc(){const h=location.hash;if(h.startsWith('#p-')){const p=st.projeler.find(x=>x.id===h.slice(3));if(p)detay(p)}else if(h==='#duyurular')setTimeout(()=>$('duyBolum').scrollIntoView(),300)}
 window.addEventListener('hashchange',hashAc);
