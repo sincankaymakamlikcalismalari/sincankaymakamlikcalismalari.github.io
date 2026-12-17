@@ -500,8 +500,12 @@ function ciz(){
 }
 
 /* ---------- Pencereler ---------- */
-const ac=id=>{$(id).hidden=false;document.body.style.overflow='hidden'};
-const kapat=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);document.body.style.overflow=''};
+/* Telefonun geri tuşu açık pencereyi kapatsın, siteden çıkmasın */
+const acikVar=()=>[...document.querySelectorAll('.dim')].some(d=>!d.hidden);
+const kapatIc=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);$('lb').hidden=true;document.body.style.overflow=''};
+const ac=id=>{if(!acikVar()&&!history.state?.pencere)history.pushState({pencere:1},'');$(id).hidden=false;document.body.style.overflow='hidden'};
+const kapat=()=>{if(history.state?.pencere)history.back();else kapatIc()};
+window.addEventListener('popstate',()=>{if(!$('lb').hidden&&acikVar()){$('lb').hidden=true;history.pushState({pencere:1},'');return}kapatIc()});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
@@ -520,7 +524,7 @@ function detay(p){
   }).join('');
   $('detActs').innerHTML=benimMi(p)?`<button class="btn del" id="silB">Sil</button><span style="flex:1"></span><button class="btn pri" id="duzB">Düzenle</button>`:`<button class="btn" data-close>Kapat</button>`;
   if(benimMi(p)){
-    $('duzB').onclick=()=>{kapat();form(p)};
+    $('duzB').onclick=()=>{kapatIc();form(p)};
     $('silB').onclick=async()=>{if(!confirm(`“${p.ad}” silinsin mi? Bu işlem geri alınamaz.`))return;try{await api.sil(p.id);kapat();toast('Proje silindi.')}catch(e){alert('Silinemedi: '+e.message)}};
   }
   if(st.user?.email===YONETICI&&api.gizliOku)api.gizliOku(p.id).then(g=>{if(g?.telefon&&$('detBaslik').textContent===bb(p.ad))$('detDl').insertAdjacentHTML('beforeend',`<dt>Sorumlu telefonu <small>(gizli)</small></dt><dd><a href="tel:${esc(g.telefon.replace(/[^\d+]/g,''))}">${esc(g.telefon)}</a></dd>`)}).catch(()=>{});
@@ -681,8 +685,8 @@ async function pushAc(){
 $('zilBtn').onclick=()=>{
   const g=gorulen(),L=bildirimler();
   $('zilList').innerHTML=L.length?L.map((x,i)=>`<li class="${x.t>g?'yeni':''}"><button type="button" data-i="${i}"><b>${esc(x.b)}</b><span>${esc(x.m)}</span><time>${esc(new Date(x.t*1000).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}))}</time></button></li>`).join(''):'<li style="padding:14px 0;color:var(--mute)">Henüz bildirim yok.</li>';
-  $('zilList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=L[+b.dataset.i];kapat();
-    if(x.proje){const p=st.projeler.find(q=>q.id===x.proje);if(p)detay(p)}else $('duyBolum').scrollIntoView({behavior:'smooth'})};
+  $('zilList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const x=L[+b.dataset.i];
+    if(x.proje){const p=st.projeler.find(q=>q.id===x.proje);kapatIc();if(p)detay(p);else kapat()}else{kapat();$('duyBolum').scrollIntoView({behavior:'smooth'})}};
   try{localStorage.setItem(gorKey(),String(Math.floor(Date.now()/1000)))}catch(e){}
   zilCiz();pushKutuCiz();ac('zilDim');
 };
