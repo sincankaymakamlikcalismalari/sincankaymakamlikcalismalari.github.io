@@ -479,7 +479,7 @@ function filtreli(){
     if(st.durumFiltre&&p.durum!==st.durumFiltre)return false;
     if(q&&![p.ad,adlar(p),p.mekan,p.zaman,p.hedef,p.ortaklar,p.aciklama,p.gelisme].join(' ').toLocaleLowerCase('tr').includes(q))return false;
     return true;
-  }).sort((a,b)=>(b.guncelleme?.seconds||0)-(a.guncelleme?.seconds||0)||String(a.ad).localeCompare(String(b.ad),'tr'));
+  }).sort((a,b)=>String(kurumAd(kurumlarOf(a)[0])||a.kurumAd||'').localeCompare(String(kurumAd(kurumlarOf(b)[0])||b.kurumAd||''),'tr')||String(a.ad).localeCompare(String(b.ad),'tr'));
 }
 function stats(){
   const P=st.kurumFiltre?st.projeler.filter(p=>kurumlarOf(p).includes(st.kurumFiltre)):st.projeler;
