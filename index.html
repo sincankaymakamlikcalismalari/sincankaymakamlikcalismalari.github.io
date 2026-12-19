@@ -230,6 +230,10 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 .duy article:last-child{border-bottom:0}
 .duy time,.yr time{font-size:12.5px;color:var(--mute)}
 .duy h3{font-size:19px;margin:2px 0 4px;padding-right:34px}
+.duy .gor{display:block;margin:10px 0 2px;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}
+.duy .gor img{display:block;max-width:100%;max-height:440px;border-radius:8px;border:1px solid #eee3cc;box-shadow:0 2px 10px rgba(80,20,30,.08)}
+#duyGorKutu{position:relative;display:inline-block}#duyGorKutu img{display:block;max-width:220px;max-height:220px;border-radius:8px;border:1px solid #e3d3b0}
+#duyGorKutu .x2{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .duy p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
 .imza{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#8a6a2c;letter-spacing:.02em}
 .imza img{width:22px;height:22px;border-radius:50%;background:#6e1423;padding:2px}
@@ -330,6 +334,9 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
   <div class="form" style="grid-template-columns:1fr">
     <label>Başlık<input class="f" name="baslik" maxlength="140" required></label>
     <label>Metin<textarea class="f" name="metin" maxlength="3000" required style="min-height:140px"></textarea></label>
+    <div><span style="font-size:13.5px;color:var(--ink2);font-weight:500">Görsel <small style="color:var(--mute);font-weight:400">(isteğe bağlı: davetiye, afiş; otomatik küçültülür)</small></span>
+      <div id="duyGorKutu" style="margin-top:6px"></div>
+      <label class="btn" style="margin-top:8px;display:flex;width:fit-content;cursor:pointer">Görsel seç<input type="file" id="duyFile" accept="image/*" hidden></label></div>
   </div>
   <div class="note">Duyuru sitenin ana sayfasında herkese görünür.</div>
   <div class="err" id="duyErr"></div>
@@ -439,7 +446,7 @@ async function firebaseApi(){
     yorumEkle:(proje,metin)=>F.addDoc(F.collection(db,'yorumlar'),{proje,metin,uid:auth.currentUser.uid,tarih:F.serverTimestamp()}),
     yorumSil:id=>F.deleteDoc(F.doc(db,'yorumlar',id)),
     duyuruIzle:cb=>F.onSnapshot(F.collection(db,'duyurular'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})))),
-    duyuruEkle:(baslik,metin)=>F.addDoc(F.collection(db,'duyurular'),{baslik,metin,uid:auth.currentUser.uid,tarih:F.serverTimestamp()}),
+    duyuruEkle:(baslik,metin,gorsel)=>F.addDoc(F.collection(db,'duyurular'),{baslik,metin,...(gorsel?{gorsel}:{}),uid:auth.currentUser.uid,tarih:F.serverTimestamp()}),
     aboneKaydet:async sub=>{const h=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub.endpoint)))).map(b=>b.toString(16).padStart(2,'0')).join('');
       return F.setDoc(F.doc(db,'abonelikler',h),{uid:auth.currentUser.uid,sub,tarih:F.serverTimestamp()})},
     duyuruSil:id=>F.deleteDoc(F.doc(db,'duyurular',id)),
@@ -540,7 +547,7 @@ function detay(p){
   ac('detDim');
 }
 $('detGal').addEventListener('click',e=>{const im=e.target.closest('button')?.querySelector('img');if(!im)return;$('lb').querySelector('img').src=im.src;$('lb').hidden=false});
-$('lb').onclick=()=>{$('lb').hidden=true};
+$('lb').onclick=()=>{if(!acikVar()&&history.state?.pencere)history.back();else $('lb').hidden=true};
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=st.projeler.find(x=>x.id===c.dataset.id);if(p)detay(p)});
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;st.kurumFiltre=c.dataset.k;ciz()});
 $('stats').addEventListener('click',e=>{const c=e.target.closest('.stat');if(!c||c.dataset.d==='__f')return;st.durumFiltre=st.durumFiltre===c.dataset.d?'':c.dataset.d;ciz()});
@@ -645,12 +652,15 @@ $('yrForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('yr
 function duyuruCiz(){
   const yon=st.user?.email===YONETICI,L=[...st.duyurular].sort((a,b)=>(b.tarih?.seconds||9e12)-(a.tarih?.seconds||9e12));
   $('duyBolum').hidden=!L.length&&!yon;$('duyYeni').hidden=!yon;
-  $('duyList').innerHTML=L.length?L.map(d=>`<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3><p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${yon?`<button type="button" class="sil" data-d="${esc(d.id)}" aria-label="Duyuruyu sil">×</button>`:''}</article>`).join(''):'<article><p style="color:var(--mute)">Henüz duyuru yok. “Duyuru yayınla” ile ilk duyuruyu paylaşabilirsiniz.</p></article>';
+  $('duyList').innerHTML=L.length?L.map(d=>`<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3>${d.gorsel&&/^data:image\//.test(d.gorsel)?`<button type="button" class="gor" aria-label="Görseli büyüt"><img src="${d.gorsel}" alt="${esc(d.baslik)}" loading="lazy"></button>`:''}<p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${yon?`<button type="button" class="sil" data-d="${esc(d.id)}" aria-label="Duyuruyu sil">×</button>`:''}</article>`).join(''):'<article><p style="color:var(--mute)">Henüz duyuru yok. “Duyuru yayınla” ile ilk duyuruyu paylaşabilirsiniz.</p></article>';
 }
-$('duyList').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!confirm('Duyuru silinsin mi?'))return;try{await api.duyuruSil(b.dataset.d)}catch(err){alert('Silinemedi: '+err.message)}});
-$('duyYeni').onclick=()=>{$('duyForm').reset();$('duyErr').textContent='';ac('duyDim')};
+$('duyList').addEventListener('click',async e=>{const g=e.target.closest('.gor');if(g){$('lb').querySelector('img').src=g.querySelector('img').src;$('lb').hidden=false;if(!acikVar())history.pushState({pencere:1},'');return}const b=e.target.closest('[data-d]');if(!b||!confirm('Duyuru silinsin mi?'))return;try{await api.duyuruSil(b.dataset.d)}catch(err){alert('Silinemedi: '+err.message)}});
+let duyGor=null;const duyGorCiz=()=>{$('duyGorKutu').innerHTML=duyGor?`<img src="${duyGor}" alt=""><button type="button" class="x2" id="duyGorSil" aria-label="Görseli kaldır">×</button>`:''};
+$('duyFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{duyGor=await kucult(f,1400,.82,420000);duyGorCiz()}catch(err){toast(err.message)}});
+$('duyGorKutu').addEventListener('click',e=>{if(e.target.id==='duyGorSil'){duyGor=null;duyGorCiz()}});
+$('duyYeni').onclick=()=>{$('duyForm').reset();duyGor=null;duyGorCiz();$('duyErr').textContent='';ac('duyDim')};
 $('duyForm').addEventListener('submit',async e=>{e.preventDefault();const f=$('duyForm');$('duyBtn').disabled=true;
-  try{await api.duyuruEkle(f.baslik.value.trim(),f.metin.value.trim());kapat();toast('Duyuru yayınlandı.')}catch(err){$('duyErr').textContent='Yayınlanamadı: '+(err.code==='permission-denied'?'yetkiniz yok.':err.message)}finally{$('duyBtn').disabled=false}});
+  try{await api.duyuruEkle(f.baslik.value.trim(),f.metin.value.trim(),duyGor);kapat();toast('Duyuru yayınlandı.')}catch(err){$('duyErr').textContent='Yayınlanamadı: '+(err.code==='permission-denied'?'yetkiniz yok.':err.message)}finally{$('duyBtn').disabled=false}});
 
 /* ---------- Bildirimler ---------- */
 const VAPID='BKDrN57mSEMP-a9UPerHXkLt_cjDNcE-gLDJvVKHwIRwgEiQBQUCUvRyutrFsxt0H03wMDyV8PQdvPOnlYjUJng';
