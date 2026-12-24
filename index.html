@@ -375,7 +375,6 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
     <label>Finansman<select class="f" name="finansman"></select></label>
     <label class="full">Hedef kitle<input class="f" name="hedef" maxlength="200" placeholder="ör. Ortaokul öğrencileri, 12 okul"></label>
     <label class="full">Diğer paydaşlar (STK, üniversite vb.)<input class="f" name="ortaklar" maxlength="300"></label>
-    <label class="full">Çalışmanın Yürütücüsü<input class="f" name="yurutucu" maxlength="120" placeholder="Ad Soyad, unvan"></label>
     <label class="full">Proje tanımı ve amacı<textarea class="f" name="aciklama" maxlength="3000"></textarea></label>
     <label class="full">Son gelişmeler / yapılan faaliyetler<textarea class="f" name="gelisme" maxlength="3000"></textarea></label>
     <label>Projeden sorumlu kişi<input class="f" name="sorumluKisi" maxlength="80" placeholder="Ad Soyad, unvan"></label>
@@ -523,7 +522,7 @@ window.addEventListener('popstate',()=>{if(!$('lb').hidden&&acikVar()){$('lb').h
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
-const ALAN=[['kurumAd','Kurumlar'],['yurutucu','Çalışmanın Yürütücüsü'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Belge bağlantısı'],['guncelleme','Son güncelleme']];
+const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Belge bağlantısı'],['guncelleme','Son güncelleme']];
 function detay(p){
   $('detBaslik').textContent=bb(p.ad);
   $('detTags').innerHTML=`<span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`;
@@ -564,7 +563,7 @@ function form(p){
   const sec=p?kurumlarOf(p):(yon?[]:[st.user.uid]);
   const kilit=yon?null:(p?p.uid:st.user.uid);
   $('kurumSec').innerHTML=[...st.kurumlar].sort((a,b)=>a.ad.localeCompare(b.ad,'tr')).map(k=>`<label class="kc"><input type="checkbox" value="${esc(k.uid)}"${sec.includes(k.uid)?' checked':''}${k.uid===kilit?' disabled':''}>${ikon(k.uid)}<span>${esc(k.ad)}</span></label>`).join('');
-  if(p)['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','yurutucu','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>{if(F[k])F[k].value=p[k]??''});
+  if(p)['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>{if(F[k])F[k].value=p[k]??''});
   else F.durum.value='Devam ediyor';
   F.telefon.value='';F.telefon.placeholder=p?'Kayıtlı telefon gizli; değiştirmek için yenisini yazın':'05xx xxx xx xx';
   if(p&&yon&&api.gizliOku)api.gizliOku(p.id).then(g=>{if(g?.telefon)F.telefon.value=g.telefon}).catch(()=>{});
@@ -593,7 +592,7 @@ $('fFile').addEventListener('change',async e=>{
 $('yeniBtn').onclick=()=>form(null);
 F.addEventListener('submit',async e=>{
   e.preventDefault();$('fErr').textContent='';
-  const d={};['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','yurutucu','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>d[k]=F[k].value.trim());
+  const d={};['ad','durum','baslangic','bitis','zaman','mekan','ilerleme','faydalanici','butce','finansman','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'].forEach(k=>d[k]=F[k].value.trim());
   if(d.baslangic&&d.bitis&&d.bitis<d.baslangic){$('fErr').textContent='Bitiş tarihi başlangıçtan önce olamaz.';return}
   if(d.link&&!/^https:\/\//i.test(d.link)){$('fErr').textContent='Bağlantı https:// ile başlamalı.';return}
   const yon=st.user.email===YONETICI;
@@ -720,8 +719,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* ---------- Excel ---------- */
 $('excelBtn').onclick=async()=>{
   const yon=st.user?.email===YONETICI;let G={};if(yon&&api.gizliHepsi)try{G=await api.gizliHepsi()}catch(e){}
-  const B=['Kurum','Proje','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Çalışmanın Yürütücüsü','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
-  const K=['kurumAd','ad','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','yurutucu','sorumlu','sorumluKisi','iletisim','link'];
+  const B=['Kurum','Proje','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
+  const K=['kurumAd','ad','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'];
   const h=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const csv='﻿'+B.map(h).join(';')+'\r\n'+filtreli().map(p=>K.map(k=>h(k==='kurumAd'?adlar(p):p[k])).concat(yon?[h(G[p.id]?.telefon)]:[]).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
