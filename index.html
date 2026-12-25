@@ -235,6 +235,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 #duyGorKutu{position:relative;display:inline-block}#duyGorKutu img{display:block;max-width:220px;max-height:220px;border-radius:8px;border:1px solid #e3d3b0}
 #duyGorKutu .x2{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .duy.ars{opacity:.86;background:#faf7f0}.duy .ark{position:absolute;top:12px;right:0;height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line2);background:#fff;color:var(--ink2);font-size:12.5px}.duy.ars .ark{right:38px}
+@media(max-width:820px){input,select,textarea{font-size:16px!important}}
 .duy p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2)}
 .imza{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#8a6a2c;letter-spacing:.02em}
 .imza img{width:22px;height:22px;border-radius:50%;background:#6e1423;padding:2px}
@@ -305,7 +306,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 </div></div>
 
 <main><div class="wrap">
-  <div id="duyBolum" hidden><div class="sec"><h2>Kaymakamlık Duyuruları</h2><button class="btn" id="duyYeni" hidden style="height:38px;order:3">+ Duyuru<span class="uz"> Yayınla</span></button></div><div class="duy" id="duyList"></div><div id="arsKutu" hidden><button type="button" class="btn" id="arsBtn" style="height:34px;font-size:13.5px;margin:2px 0 8px"></button><div class="duy ars" id="arsList" hidden></div></div></div>
+  <div id="duyBolum" hidden><div class="sec"><h2>Duyurular</h2><button class="btn" id="duyYeni" hidden style="height:38px;order:3">+ Duyuru<span class="uz"> Yayınla</span></button></div><div class="duy" id="duyList"></div><div id="arsKutu" hidden><button type="button" class="btn" id="arsBtn" style="height:34px;font-size:13.5px;margin:2px 0 8px"></button><div class="duy ars" id="arsList" hidden></div></div></div>
   <div class="sec"><h2>Öne Çıkan Programlar</h2></div>
   <div class="one">
     <a class="prog" href="https://claude.ai/artifact/Xcovn2tHxEXSJst5kedDtz" target="_blank" rel="noopener"><span class="av"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/><path d="m12 9.6.9 1.8 2 .3-1.45 1.4.35 2-1.8-1-1.8 1 .35-2-1.45-1.4 2-.3z"/></svg></span><span><b>Sincan İyilik Ödülleri</b><small>Sincan’da yapılan iyilikleri birlikte anlatıyor, birlikte büyütüyoruz.</small></span><span class="ok" aria-hidden="true">→</span></a>
@@ -652,9 +653,9 @@ $('yrList').addEventListener('click',async e=>{const b=e.target.closest('[data-y
 $('yrForm').addEventListener('submit',async e=>{e.preventDefault();const t=$('yrForm').metin.value.trim();if(!t||!acikProje)return;$('yrBtn').disabled=true;
   try{await api.yorumEkle(acikProje,t);$('yrForm').reset();toast('Yorum gönderildi.')}catch(err){alert('Gönderilemedi: '+(err.code==='permission-denied'?'yetkiniz yok.':err.message))}finally{$('yrBtn').disabled=false}});
 let arsAcik=false;
-function duyHtml(d,yon,ars){return `<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3>${d.gorsel&&/^data:image\//.test(d.gorsel)?`<button type="button" class="gor" aria-label="Görseli büyüt"><img src="${d.gorsel}" alt="${esc(d.baslik)}" loading="lazy"></button>`:''}<p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${yon?(ars?`<button type="button" class="ark" data-g="${esc(d.id)}">Geri al</button><button type="button" class="sil" data-d="${esc(d.id)}" aria-label="Duyuruyu kalıcı sil">×</button>`:`<button type="button" class="ark" data-a="${esc(d.id)}">Arşivle</button>`):''}</article>`}
+function duyHtml(d,yon0,ars){const yon=yon0&&(st.user?.email===YONETICI||d.uid===st.user?.uid);return `<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3>${d.gorsel&&/^data:image\//.test(d.gorsel)?`<button type="button" class="gor" aria-label="Görseli büyüt"><img src="${d.gorsel}" alt="${esc(d.baslik)}" loading="lazy"></button>`:''}<p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${yon?(ars?`<button type="button" class="ark" data-g="${esc(d.id)}">Geri al</button><button type="button" class="sil" data-d="${esc(d.id)}" aria-label="Duyuruyu kalıcı sil">×</button>`:`<button type="button" class="ark" data-a="${esc(d.id)}">Arşivle</button>`):''}</article>`}
 function duyuruCiz(){
-  const yon=st.user?.email===YONETICI,T=[...st.duyurular].sort((a,b)=>(b.tarih?.seconds||9e12)-(a.tarih?.seconds||9e12));
+  const yon=!!st.user,T=[...st.duyurular].sort((a,b)=>(b.tarih?.seconds||9e12)-(a.tarih?.seconds||9e12));
   const L=T.filter(d=>!d.arsiv),A=T.filter(d=>d.arsiv);
   $('duyBolum').hidden=!T.length&&!yon;$('duyYeni').hidden=!yon;
   $('duyList').hidden=!L.length&&A.length>0&&!yon;
