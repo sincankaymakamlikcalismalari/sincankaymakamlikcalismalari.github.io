@@ -522,7 +522,7 @@ const acikVar=()=>[...document.querySelectorAll('.dim')].some(d=>!d.hidden);
 const kapatIc=()=>{document.querySelectorAll('.dim').forEach(d=>d.hidden=true);$('lb').hidden=true;document.body.style.overflow=''};
 const ac=id=>{if(!acikVar()&&!history.state?.pencere)history.pushState({pencere:1},'');$(id).hidden=false;document.body.style.overflow='hidden'};
 const kapat=()=>{if(history.state?.pencere)history.back();else kapatIc()};
-window.addEventListener('popstate',()=>{if(!$('lb').hidden&&acikVar()){$('lb').hidden=true;history.pushState({pencere:1},'');return}kapatIc()});
+window.addEventListener('popstate',()=>{if(!$('lb').hidden&&acikVar()){$('lb').hidden=true;history.pushState({pencere:1},'');return}kapatIc();const k=history.state?.kurum||'';if(k!==st.kurumFiltre){st.kurumFiltre=k;ciz()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
@@ -553,7 +553,9 @@ function detay(p){
 $('detGal').addEventListener('click',e=>{const im=e.target.closest('button')?.querySelector('img');if(!im)return;$('lb').querySelector('img').src=im.src;$('lb').hidden=false});
 $('lb').onclick=()=>{if(!acikVar()&&history.state?.pencere)history.back();else $('lb').hidden=true};
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const p=st.projeler.find(x=>x.id===c.dataset.id);if(p)detay(p)});
-$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;st.kurumFiltre=c.dataset.k;ciz()});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.k;if(k===st.kurumFiltre)return;
+  if(!k){if(history.state?.kurum){history.back();return}}else if(history.state?.kurum)history.replaceState({kurum:k},'');else history.pushState({kurum:k},'');
+  st.kurumFiltre=k;ciz();window.scrollTo({top:0})});
 $('stats').addEventListener('click',e=>{const c=e.target.closest('.stat');if(!c||c.dataset.d==='__f')return;st.durumFiltre=st.durumFiltre===c.dataset.d?'':c.dataset.d;ciz()});
 $('q').addEventListener('input',ciz);
 
