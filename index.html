@@ -374,7 +374,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
     <label>Mekân<input class="f" name="mekan" maxlength="200"></label>
     <label>İlerleme (%)<input class="f" name="ilerleme" type="number" min="0" max="100" step="5"></label>
     <label>Faydalanıcı sayısı<input class="f" name="faydalanici" type="number" min="0"></label>
-    <label>Bütçe (TL)<input class="f" name="butce" type="number" min="0" step="any"></label>
+    <label style="display:none">Bütçe (TL)<input class="f" name="butce" type="number" min="0" step="any"></label>
     <label>Finansman<select class="f" name="finansman"></select></label>
     <label class="full">Hedef kitle<input class="f" name="hedef" maxlength="200" placeholder="ör. Ortaokul öğrencileri, 12 okul"></label>
     <label class="full">Diğer paydaşlar (STK, üniversite vb.)<input class="f" name="ortaklar" maxlength="300"></label>
@@ -526,7 +526,7 @@ window.addEventListener('popstate',()=>{if(!$('lb').hidden&&acikVar()){$('lb').h
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('dim'))kapat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
-const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['butce','Bütçe (TL)'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Belge bağlantısı'],['guncelleme','Son güncelleme']];
+const ALAN=[['kurumAd','Kurumlar'],['durum','Durum'],['ilerleme','İlerleme'],['baslangic','Başlangıç'],['bitis','Bitiş'],['zaman','Zaman'],['mekan','Mekân'],['hedef','Hedef kitle'],['faydalanici','Faydalanıcı sayısı'],['finansman','Finansman'],['ortaklar','Diğer paydaşlar'],['aciklama','Tanım ve amaç'],['gelisme','Son gelişmeler'],['sorumluKisi','Sorumlu kişi'],['sorumlu','Sorumlu birim'],['iletisim','İletişim'],['link','Belge bağlantısı'],['guncelleme','Son güncelleme']];
 function detay(p){
   $('detBaslik').textContent=bb(p.ad);
   $('detTags').innerHTML=`<span class="st t-${esc(String(p.durum||'').split(' ')[0])}">${esc(p.durum||'–')}</span>`;
@@ -738,8 +738,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 /* ---------- Excel ---------- */
 $('excelBtn').onclick=async()=>{
   const yon=st.user?.email===YONETICI;let G={};if(yon&&api.gizliHepsi)try{G=await api.gizliHepsi()}catch(e){}
-  const B=['Kurum','Proje','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Bütçe TL','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
-  const K=['kurumAd','ad','durum','baslangic','bitis','ilerleme','faydalanici','butce','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'];
+  const B=['Kurum','Proje','Durum','Başlangıç','Bitiş','İlerleme %','Faydalanıcı','Finansman','Zaman','Mekân','Hedef kitle','Diğer paydaşlar','Tanım','Son gelişmeler','Sorumlu birim','Sorumlu kişi','İletişim','Bağlantı'];if(yon)B.push('Sorumlu telefonu');
+  const K=['kurumAd','ad','durum','baslangic','bitis','ilerleme','faydalanici','finansman','zaman','mekan','hedef','ortaklar','aciklama','gelisme','sorumlu','sorumluKisi','iletisim','link'];
   const h=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const csv='﻿'+B.map(h).join(';')+'\r\n'+filtreli().map(p=>K.map(k=>h(k==='kurumAd'?adlar(p):p[k])).concat(yon?[h(G[p.id]?.telefon)]:[]).join(';')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
