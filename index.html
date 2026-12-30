@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sincankaymakamlikcalismalari.github.io/onizleme.jpg">
 <meta name="theme-color" content="#4a0c17">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-180.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -444,7 +445,7 @@ async function firebaseApi(){
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`)]);
   const app=initializeApp({apiKey:"AIzaSyBZdi_1TgcWNfQgKFRsjSvusA9UUOmuuII",authDomain:"sincan-calismalari.firebaseapp.com",projectId:"sincan-calismalari",storageBucket:"sincan-calismalari.firebasestorage.app",messagingSenderId:"946353129142",appId:"1:946353129142:web:378038aa24d0df8ccf0817"});
-  const auth=A.getAuth(app),db=F.getFirestore(app);
+  const auth=A.getAuth(app);let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
   return {
     onUser:cb=>A.onAuthStateChanged(auth,u=>cb(u?{uid:u.uid,email:u.email}:null)),
     login:(slug,pw)=>A.signInWithEmailAndPassword(auth,slug+DOMAIN,pw),
@@ -471,6 +472,7 @@ async function firebaseApi(){
     fotoEkle:(proje,data,sira)=>F.addDoc(F.collection(db,'fotolar'),{proje,data,sira}),
     fotoSil:fid=>F.deleteDoc(F.doc(db,'fotolar',fid)),
     kapaklar:async()=>Object.fromEntries((await F.getDocs(F.collection(db,'kapaklar'))).docs.map(d=>[d.id,d.data().data])),
+    kapakIzle:cb=>F.onSnapshot(F.collection(db,'kapaklar'),s=>cb(Object.fromEntries(s.docs.map(d=>[d.id,d.data().data]))),()=>{}),
     kapakYaz:(id,data)=>data?F.setDoc(F.doc(db,'kapaklar',id),{data}):F.deleteDoc(F.doc(db,'kapaklar',id)),
     gizliYaz:(id,tel)=>F.setDoc(F.doc(db,'gizli',id),{telefon:tel}),
     gizliOku:async id=>{const d=await F.getDoc(F.doc(db,'gizli',id));return d.exists()?d.data():null},
@@ -600,7 +602,7 @@ function kucult(file,max,q0,limit){return new Promise((ok,no)=>{const u=typeof f
 $('fFile').addEventListener('change',async e=>{
   const fs=[...e.target.files];e.target.value='';
   for(const f of fs){if(fState.eski.length+fState.yeni.length>=6){toast('En çok 6 fotoğraf eklenebilir.');break}
-    try{fState.yeni.push({data:await kucult(f,1280,.78,210000),kapak:await kucult(f,560,.7,48000)});fCiz()}catch(err){toast(err.message)}}
+    try{fState.yeni.push({data:await kucult(f,1280,.78,210000),kapak:await kucult(f,448,.6,26000)});fCiz()}catch(err){toast(err.message)}}
 });
 $('yeniBtn').onclick=()=>form(null);
 F.addEventListener('submit',async e=>{
@@ -624,7 +626,7 @@ F.addEventListener('submit',async e=>{
       let sira=Math.max(0,...fState.eski.map(f=>f.sira||0))+1;
       for(const f of fState.yeni)await api.fotoEkle(id,f.data,sira++);
       const ilk=fState.eski[0]||fState.yeni[0];
-      const kp=ilk?(ilk.kapak||await kucult(ilk.data,560,.7,48000)):null;
+      const kp=ilk?(ilk.kapak||await kucult(ilk.data,448,.6,26000)):null;
       await api.kapakYaz(id,kp);if(kp)st.kapak[id]=kp;else delete st.kapak[id];
       ciz();
     }
@@ -782,18 +784,21 @@ $('excelBtn').onclick=async()=>{
 };
 
 /* ---------- Başlat ---------- */
+function GKUR(){$('gKurum').innerHTML='<option value="" disabled selected>Kurumunuzu seçin</option><option value="yonetici">Kaymakamlık Proje</option>'+st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('');try{const s=localStorage.getItem('sonKurum');if(s&&[...$('gKurum').options].some(o=>o.value===s))$('gKurum').value=s}catch(e){}}
 stats();
 (async()=>{
   try{api=window.__TEST_API__||await firebaseApi()}catch(e){$('list').innerHTML='<div class="empty">Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';return}
-  if(api.kapaklar)api.kapaklar().then(k=>{st.kapak=k;ciz()}).catch(()=>{});
-  try{st.kurumlar=(await api.kurumlar()).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))}catch(e){st.kurumlar=[]}
-  $('gKurum').innerHTML='<option value="" disabled selected>Kurumunuzu seçin</option><option value="yonetici">Kaymakamlık Proje</option>'+st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('');try{const s=localStorage.getItem('sonKurum');if(s&&[...$('gKurum').options].some(o=>o.value===s))$('gKurum').value=s}catch(e){}
+  const t=setTimeout(()=>{if(!st.hazir)$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'},20000);
+  let ilk=true;api.izle(p=>{clearTimeout(t);st.projeler=p;st.hazir=true;zilCiz();ciz();if(ilk){ilk=false;hashAc();ikinci()}},()=>{clearTimeout(t);$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'});
   api.onUser(u=>{st.user=u;kullaniciCiz()});
-  const t=setTimeout(()=>{if(!st.hazir)$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'},10000);
-  if(api.yorumIzle)api.yorumIzle(L=>{st.yorumlar=L;yorumCiz();zilCiz();if(st.hazir)ciz()});
-  if(api.duyuruIzle)api.duyuruIzle(L=>{st.duyurular=L;duyuruCiz();zilCiz()});
-  if(api.dyanitIzle)api.dyanitIzle(L=>{st.dyanit=L;duyuruCiz();zilCiz()});
-  let ilk=true;api.izle(p=>{clearTimeout(t);st.projeler=p;st.hazir=true;zilCiz();ciz();if(ilk){ilk=false;hashAc()}},()=>{clearTimeout(t);$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'});
+  api.kurumlar().then(K=>{st.kurumlar=K.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));GKUR();if(st.hazir)ciz()}).catch(()=>{st.kurumlar=[];GKUR()});
+  let ik=false;function ikinci(){if(ik)return;ik=true;
+    if(api.kapakIzle)api.kapakIzle(k=>{st.kapak=k;ciz()});else if(api.kapaklar)api.kapaklar().then(k=>{st.kapak=k;ciz()}).catch(()=>{});
+    if(api.yorumIzle)api.yorumIzle(L=>{st.yorumlar=L;yorumCiz();zilCiz();if(st.hazir)ciz()});
+    if(api.duyuruIzle)api.duyuruIzle(L=>{st.duyurular=L;duyuruCiz();zilCiz()});
+    if(api.dyanitIzle)api.dyanitIzle(L=>{st.dyanit=L;duyuruCiz();zilCiz()});
+  }
+  setTimeout(ikinci,4000);
 })();
 }
 </script>
