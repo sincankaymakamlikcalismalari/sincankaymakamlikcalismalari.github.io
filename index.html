@@ -433,6 +433,7 @@ const IKON={
  nufus:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/>',
  shm:'<circle cx="8" cy="7.5" r="2.5"/><circle cx="16" cy="7.5" r="2.5"/><circle cx="12" cy="13" r="2"/><path d="M3.5 19c0-3 2-5 4.5-5M20.5 19c0-3-2-5-4.5-5M8.5 20.5c0-2.2 1.6-3.8 3.5-3.8s3.5 1.6 3.5 3.8"/>',
  kutuphane:'<path d="M4 4.5h3.5v15H4zM7.5 6.5H11v13H7.5z"/><path d="m12.8 6.9 3.3-1 4 13.6-3.3 1z"/><path d="M3 20.5h18"/>',
+ tapu:'<path d="M3.5 8.5 12 4l8.5 4.5L12 13z"/><path d="M3.5 8.5v7L12 20l8.5-4.5v-7"/><path d="M12 13v7"/><circle cx="12" cy="8.5" r="1.3"/>',
  _:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
 const ikon=uid=>{const k=st.kurumlar.find(x=>x.uid===uid);return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[k?.slug]||IKON._}</svg>`};
 const st={dyanit:[],yorumlar:[],duyurular:[],kapak:{},projeler:[],kurumlar:[],user:null,kurumFiltre:'',durumFiltre:'',hazir:false};
