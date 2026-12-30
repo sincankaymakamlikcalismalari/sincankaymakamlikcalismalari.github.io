@@ -249,6 +249,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
 .yr b{font-size:13.5px}
 .yr p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .yr .sil{top:8px;right:8px}
+.dis{display:flex;gap:8px;margin-top:10px}.dbt{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line2);background:#fff;color:var(--ink2);font-size:13px;cursor:pointer}.dbt.dsil{color:#a3192e;border-color:#e6b8bf}
 .yryaz{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .yryaz textarea{min-height:80px}
 .yrc{margin:-2px 0 10px 22px;padding-left:12px;border-left:2px solid #e3d3b0}.yrc .yr{margin-bottom:6px}
@@ -681,7 +682,7 @@ let arsAcik=false,dyAcik=null;
 function dyHtml(d){const u=st.user,yon=u?.email===YONETICI;
   const C=st.dyanit.filter(c=>c.duyuru===d.id).sort((a,b)=>(a.tarih?.seconds||9e12)-(b.tarih?.seconds||9e12));
   return `<div class="dyc">${C.map(c=>`<div class="yr${c.uid===YON_UID?' k':''}">${imza(c.uid)} · <time>${esc(zaman(c.tarih))}</time><p>${esc(c.metin)}</p>${u&&(yon||c.uid===u.uid)?`<button type="button" class="sil" data-dy="${esc(c.id)}" aria-label="Yanıtı sil">×</button>`:''}</div>`).join('')}${u?(dyAcik===d.id?`<form class="yryaz" data-dp="${esc(d.id)}"><textarea class="f" name="metin" maxlength="2000" placeholder="Yanıtınızı yazın" required></textarea><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" data-dk="1">Vazgeç</button><button class="btn pri">Yanıt gönder</button></div></form>`:`<button type="button" class="yrcev" data-dc="${esc(d.id)}">Yanıtla${C.length?'':''}</button>`):''}</div>`}
-function duyHtml(d,yon0,ars){const yon=yon0&&(st.user?.email===YONETICI||d.uid===st.user?.uid);return `<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3>${d.gorsel&&/^data:image\//.test(d.gorsel)?`<button type="button" class="gor" aria-label="Görseli büyüt"><img src="${d.gorsel}" alt="${esc(d.baslik)}" loading="lazy"></button>`:''}<p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${dyHtml(d)}${yon?(ars?`<button type="button" class="ark" data-g="${esc(d.id)}">Geri al</button><button type="button" class="sil" data-d="${esc(d.id)}" aria-label="Duyuruyu kalıcı sil">×</button>`:`<button type="button" class="ark" data-a="${esc(d.id)}">Arşivle</button>`):''}</article>`}
+function duyHtml(d,yon0,ars){const yon=yon0&&(st.user?.email===YONETICI||d.uid===st.user?.uid);return `<article><time>${esc(zaman(d.tarih))}</time><h3>${esc(bb(d.baslik))}</h3>${d.gorsel&&/^data:image\//.test(d.gorsel)?`<button type="button" class="gor" aria-label="Görseli büyüt"><img src="${d.gorsel}" alt="${esc(d.baslik)}" loading="lazy"></button>`:''}<p>${esc(d.metin)}</p><div style="margin-top:8px">${imza(d.uid)}</div>${yon?`<div class="dis">${ars?`<button type="button" class="dbt" data-g="${esc(d.id)}">Geri al</button>`:`<button type="button" class="dbt" data-a="${esc(d.id)}">Arşivle</button>`}<button type="button" class="dbt dsil" data-d="${esc(d.id)}">Sil</button></div>`:''}${dyHtml(d)}</article>`}
 function duyuruCiz(){
   const ae=document.activeElement,yaz=ae?.closest?.('[data-dp]')?ae.value:'';
   const yon=!!st.user,T=[...st.duyurular].sort((a,b)=>(b.tarih?.seconds||9e12)-(a.tarih?.seconds||9e12));
