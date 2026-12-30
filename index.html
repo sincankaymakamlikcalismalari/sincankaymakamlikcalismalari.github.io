@@ -630,7 +630,7 @@ F.addEventListener('submit',async e=>{
 $('girisBtn').onclick=()=>{$('gErr').textContent='';$('gSifre').value='';ac('girisDim');};
 $('girisForm').addEventListener('submit',async e=>{
   e.preventDefault();$('gErr').textContent='';$('gBtn').disabled=true;$('gBtn').textContent='Kontrol ediliyor…';
-  try{await api.login($('gKurum').value,$('gSifre').value);kapat();toast('Hoş geldiniz.')}
+  try{const c=await api.login($('gKurum').value,$('gSifre').value);if(c?.user&&!st.user){st.user={uid:c.user.uid,email:c.user.email};kullaniciCiz()}kapat();toast('Hoş geldiniz.')}
   catch(err){$('gErr').textContent=/invalid|wrong|user-not-found/.test(err.code||'')?'Şifre hatalı.':(err.code==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'Giriş yapılamadı: '+err.message)}
   finally{$('gBtn').disabled=false;$('gBtn').textContent='Giriş yap'}
 });
