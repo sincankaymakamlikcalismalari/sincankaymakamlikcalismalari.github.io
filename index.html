@@ -325,7 +325,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
   <p style="margin:0 0 12px;color:var(--mute)">Kurumunuzu seçip size iletilen şifreyi girin. Giriş yapınca kendi kurumunuzun projelerini ekleyip düzenleyebilirsiniz.</p>
   <div class="form" style="grid-template-columns:1fr">
     <label>Kurum<select class="f" id="gKurum" required></select></label>
-    <label>Şifre<input class="f" id="gSifre" type="password" autocomplete="current-password" required></label>
+    <label>Şifre<input class="f" id="gSifre" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label class="kc" style="margin-top:-4px"><input type="checkbox" id="gGoster"> Şifreyi göster</label>
   </div>
   <div class="err" id="gErr"></div>
   <div class="acts"><button class="btn pri" type="submit" id="gBtn" style="width:100%">Giriş yap</button></div>
@@ -627,10 +627,11 @@ F.addEventListener('submit',async e=>{
 });
 
 /* ---------- Giriş ---------- */
-$('girisBtn').onclick=()=>{$('gErr').textContent='';$('gSifre').value='';ac('girisDim');};
+$('gGoster').onchange=e=>{$('gSifre').type=e.target.checked?'text':'password'};
+$('girisBtn').onclick=()=>{$('gGoster').checked=false;$('gSifre').type='password';$('gErr').textContent='';$('gSifre').value='';ac('girisDim');};
 $('girisForm').addEventListener('submit',async e=>{
   e.preventDefault();$('gErr').textContent='';$('gBtn').disabled=true;$('gBtn').textContent='Kontrol ediliyor…';
-  try{const c=await api.login($('gKurum').value,$('gSifre').value);if(c?.user&&!st.user){st.user={uid:c.user.uid,email:c.user.email};kullaniciCiz()}kapat();toast('Hoş geldiniz.')}
+  try{const c=await api.login($('gKurum').value,$('gSifre').value.trim());try{localStorage.setItem('sonKurum',$('gKurum').value)}catch(e){}if(c?.user&&!st.user){st.user={uid:c.user.uid,email:c.user.email};kullaniciCiz()}kapat();toast('Hoş geldiniz.')}
   catch(err){$('gErr').textContent=/invalid|wrong|user-not-found/.test(err.code||'')?'Şifre hatalı.':(err.code==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'Giriş yapılamadı: '+err.message)}
   finally{$('gBtn').disabled=false;$('gBtn').textContent='Giriş yap'}
 });
@@ -753,7 +754,7 @@ stats();
   try{api=window.__TEST_API__||await firebaseApi()}catch(e){$('list').innerHTML='<div class="empty">Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';return}
   if(api.kapaklar)api.kapaklar().then(k=>{st.kapak=k;ciz()}).catch(()=>{});
   try{st.kurumlar=(await api.kurumlar()).sort((a,b)=>a.ad.localeCompare(b.ad,'tr'))}catch(e){st.kurumlar=[]}
-  $('gKurum').innerHTML=st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('')+'<option value="yonetici">Kaymakamlık Proje</option>';
+  $('gKurum').innerHTML='<option value="" disabled selected>Kurumunuzu seçin</option><option value="yonetici">Kaymakamlık Proje</option>'+st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('');try{const s=localStorage.getItem('sonKurum');if(s&&[...$('gKurum').options].some(o=>o.value===s))$('gKurum').value=s}catch(e){}
   api.onUser(u=>{st.user=u;kullaniciCiz()});
   const t=setTimeout(()=>{if(!st.hazir)$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'},10000);
   if(api.yorumIzle)api.yorumIzle(L=>{st.yorumlar=L;yorumCiz();zilCiz();if(st.hazir)ciz()});
