@@ -17,11 +17,12 @@
 <meta name="twitter:image" content="https://sincankaymakamlikcalismalari.github.io/onizleme.jpg">
 <meta name="theme-color" content="#4a0c17">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-180.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#f8f7f4;--ink:#16181d;--ink2:#3b3f48;--mute:#6b6f78;--line:#e6e3dc;--line2:#d9d5cc;--card:#fff;
   --r:#a3162a;--rd:#7f0f1f;--soft:#f7ecec;--gold:#a8874f;
@@ -57,6 +58,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stat{background:none;border:0;border-left:1px solid var(--line);padding:16px 18px;text-align:left;position:relative}
 .stat:first-child{border-left:0;padding-left:0}
+.yk{display:inline-block;width:2.2em;height:.8em;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.32),rgba(255,255,255,.12));background-size:200% 100%;animation:yk 1.2s linear infinite;vertical-align:middle}@keyframes yk{to{background-position:-200% 0}}
 .stat b{display:block;font:500 32px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .stat span{font-size:13px;color:var(--mute);display:block;margin-top:4px}
 .stat[aria-pressed=true] b{color:var(--r)}
@@ -509,7 +511,7 @@ function filtreli(){
 function stats(){
   const P=st.kurumFiltre?st.projeler.filter(p=>kurumlarOf(p).includes(st.kurumFiltre)):st.projeler;
   const s=[['','Toplam proje',P.length],['Devam ediyor','Devam eden',P.filter(p=>p.durum==='Devam ediyor').length],['Tamamlandı','Tamamlanan',P.filter(p=>p.durum==='Tamamlandı').length],['__f','Faydalanıcı',tl(P.reduce((t,p)=>t+num(p.faydalanici),0))]];
-  $('stats').innerHTML=s.map(([k,l,v])=>`<button class="stat" data-d="${esc(k)}" aria-pressed="${k!=='__f'&&st.durumFiltre===k&&!!k}"><b>${esc(v)}</b><span>${l}</span></button>`).join('');
+  $('stats').innerHTML=s.map(([k,l,v])=>`<button class="stat" data-d="${esc(k)}" aria-pressed="${k!=='__f'&&st.durumFiltre===k&&!!k}"><b>${st.hazir?esc(v):'<span class="yk"></span>'}</b><span>${l}</span></button>`).join('');
 }
 function chips(){
   const say={};st.projeler.forEach(p=>kurumlarOf(p).forEach(u=>say[u]=(say[u]||0)+1));
@@ -656,7 +658,7 @@ $('girisForm').addEventListener('submit',async e=>{
   catch(err){$('gErr').textContent=/invalid|wrong|user-not-found/.test(err.code||'')?'Şifre hatalı.':(err.code==='auth/too-many-requests'?'Çok fazla deneme yapıldı, biraz sonra tekrar deneyin.':'Giriş yapılamadı: '+err.message)}
   finally{$('gBtn').disabled=false;$('gBtn').textContent='Giriş yap'}
 });
-$('cikisBtn').onclick=()=>api.logout().then(()=>toast('Çıkış yapıldı.'));
+$('cikisBtn').onclick=()=>{obSil();api.logout().then(()=>toast('Çıkış yapıldı.'))};
 function kullaniciCiz(){
   const u=st.user,yon=u?.email===YONETICI;
   $('girisBtn').hidden=!!u;$('cikisBtn').hidden=!u;$('yeniBtn').hidden=!u;$('kim').hidden=!u;
@@ -861,20 +863,32 @@ $('excelBtn').onclick=async()=>{
 };
 
 /* ---------- Başlat ---------- */
+/* Önbellek: son görülen herkese açık veriler telefonda tutulur, açılışta hemen gösterilir. Gizli bilgiler (telefonlar) saklanmaz. */
+const OB='onbellek_v1';
+const zDon=o=>{if(o&&typeof o==='object'){if(typeof o.seconds==='number'&&typeof o.nanoseconds==='number'&&Object.keys(o).length===2){const s=o.seconds,n=o.nanoseconds;return{seconds:s,nanoseconds:n,toDate:()=>new Date(s*1000+n/1e6)}}for(const k in o)o[k]=zDon(o[k])}return o};
+const zYaz=o=>Array.isArray(o)?o.map(zYaz):(o&&typeof o==='object'?(typeof o.seconds==='number'&&typeof o.nanoseconds==='number'?{seconds:o.seconds,nanoseconds:o.nanoseconds}:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,zYaz(v)]))):o);
+let obZ=null;function obKaydet(){clearTimeout(obZ);obZ=setTimeout(()=>{if(!st.hazir)return;try{localStorage.setItem(OB,JSON.stringify(zYaz({t:Date.now(),projeler:st.projeler,kurumlar:st.kurumlar,
+  duyurular:st.duyurular.map(({gorsel,...d})=>d),yorumlar:st.yorumlar,dyanit:st.dyanit,begeni:st.begeni,user:st.user?{uid:st.user.uid,email:st.user.email}:null})))}catch(e){}},1500)}
+const obSil=()=>{try{localStorage.removeItem(OB)}catch(e){}};
+let obUser=false;
+try{const o=zDon(JSON.parse(localStorage.getItem(OB)||'null'));if(o&&Array.isArray(o.projeler)&&o.projeler.length){
+  Object.assign(st,{projeler:o.projeler,kurumlar:o.kurumlar||[],duyurular:o.duyurular||[],yorumlar:o.yorumlar||[],dyanit:o.dyanit||[],begeni:o.begeni||[],hazir:true});
+  if(o.user){st.user=o.user;obUser=true}GKUR();kullaniciCiz()}}catch(e){obSil()}
 function GKUR(){$('gKurum').innerHTML='<option value="" disabled selected>Kurumunuzu seçin</option><option value="yonetici">Kaymakamlık Proje</option>'+st.kurumlar.map(k=>`<option value="${esc(k.slug)}">${esc(k.ad)}</option>`).join('');try{const s=localStorage.getItem('sonKurum');if(s&&[...$('gKurum').options].some(o=>o.value===s))$('gKurum').value=s}catch(e){}}
 stats();
 (async()=>{
+  const obGuncel=f=>(...a)=>{f(...a);obKaydet()};
   try{api=window.__TEST_API__||await firebaseApi()}catch(e){$('list').innerHTML='<div class="empty">Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';return}
   const t=setTimeout(()=>{if(!st.hazir)$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'},20000);
-  let ilk=true;api.izle(p=>{clearTimeout(t);st.projeler=p;st.hazir=true;zilCiz();ciz();if(ilk){ilk=false;hashAc();ikinci()}},()=>{clearTimeout(t);$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'});
-  api.onUser(u=>{st.user=u;kullaniciCiz()});
-  api.kurumlar().then(K=>{st.kurumlar=K.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));GKUR();if(st.hazir)ciz();duyuruCiz();yorumCiz();zilCiz()}).catch(()=>{st.kurumlar=[];GKUR()});
+  let ilk=true;api.izle(obGuncel(p=>{clearTimeout(t);st.projeler=p;st.hazir=true;zilCiz();ciz();if(ilk){ilk=false;hashAc();ikinci()}}),()=>{clearTimeout(t);$('list').innerHTML='<div class="empty">Projeler yüklenemedi. Sayfayı yenileyin.</div>'});
+  api.onUser(u=>{if(!u&&st.user)obSil();st.user=u;obUser=false;kullaniciCiz();obKaydet()});
+  api.kurumlar().then(K=>{st.kurumlar=K.sort((a,b)=>a.ad.localeCompare(b.ad,'tr'));GKUR();if(st.hazir)ciz();duyuruCiz();yorumCiz();zilCiz();obKaydet()}).catch(()=>{st.kurumlar=[];GKUR()});
   let ik=false;function ikinci(){if(ik)return;ik=true;
     if(api.kapakIzle)api.kapakIzle(k=>{st.kapak=k;ciz()});else if(api.kapaklar)api.kapaklar().then(k=>{st.kapak=k;ciz()}).catch(()=>{});
-    if(api.yorumIzle)api.yorumIzle(L=>{st.yorumlar=L;yorumCiz();zilCiz();if(st.hazir)ciz()});
-    if(api.duyuruIzle)api.duyuruIzle(L=>{st.duyurular=L;duyuruCiz();zilCiz()});
-    if(api.dyanitIzle)api.dyanitIzle(L=>{st.dyanit=L;duyuruCiz();zilCiz()});
-    if(api.begeniIzle)api.begeniIzle(L=>{st.begeni=L;mesajCiz();zilCiz()});
+    if(api.yorumIzle)api.yorumIzle(obGuncel(L=>{st.yorumlar=L;yorumCiz();zilCiz();if(st.hazir)ciz()}));
+    if(api.duyuruIzle)api.duyuruIzle(obGuncel(L=>{st.duyurular=L;duyuruCiz();zilCiz()}));
+    if(api.dyanitIzle)api.dyanitIzle(obGuncel(L=>{st.dyanit=L;duyuruCiz();zilCiz()}));
+    if(api.begeniIzle)api.begeniIzle(obGuncel(L=>{st.begeni=L;mesajCiz();zilCiz()}));
   }
   setTimeout(ikinci,4000);
 })();
