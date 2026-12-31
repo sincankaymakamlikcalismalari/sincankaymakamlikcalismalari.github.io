@@ -122,7 +122,8 @@ main{padding:4px 0 100px}
 @media(min-width:720px){.dim{align-items:center}}
 .sheet{background:var(--card);width:100%;max-width:740px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:24px}
 @media(min-width:720px){.sheet{border-radius:14px}}
-.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.sh{display:flex;align-items:flex-start;gap:14px;margin:-24px -24px 16px;padding:24px 24px 12px;position:sticky;top:-24px;background:var(--card);z-index:3;border-radius:16px 16px 0 0}
+@media(max-width:560px){.sh{margin:-20px -18px 14px;padding:20px 18px 10px;top:-20px}}
 .sh h2{font-size:24px;flex:1}
 .x{border:1px solid var(--line);background:var(--card);width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1;flex:none;color:var(--mute)}
 #detTags{display:flex;gap:14px;font-size:13px;margin:-6px 0 16px;flex-wrap:wrap}
@@ -364,6 +365,7 @@ main{padding-bottom:40px}footer{padding-bottom:90px}
   <div id="pushKutu"></div>
   <div id="izinKutu" hidden></div>
   <ul class="bl" id="zilList"></ul>
+  <div class="acts"><button class="btn" type="button" data-close>Kapat</button></div>
 </div></div>
 <!-- Detay -->
 <div class="dim" id="detDim" hidden><div class="sheet">
@@ -562,7 +564,7 @@ function detay(p){
     if(k==='link'&&/^https:\/\//i.test(v||''))return `<dt>${l}</dt><dd><a href="${esc(v)}" target="_blank" rel="noopener">Bağlantıyı aç</a></dd>`;
     return v&&v!=='–'?`<dt>${l}</dt><dd>${esc(v)}</dd>`:`<dt>${l}</dt><dd class="bos">–</dd>`;
   }).join('');
-  $('detActs').innerHTML=benimMi(p)?`<button class="btn del" id="silB">Sil</button><span style="flex:1"></span><button class="btn pri" id="duzB">Düzenle</button>`:`<button class="btn" data-close>Kapat</button>`;
+  $('detActs').innerHTML=benimMi(p)?`<button class="btn del" id="silB">Sil</button><span style="flex:1"></span><button class="btn" data-close>Kapat</button><button class="btn pri" id="duzB">Düzenle</button>`:`<button class="btn" data-close>Kapat</button>`;
   if(benimMi(p)){
     $('duzB').onclick=()=>{kapatIc();form(p)};
     $('silB').onclick=async()=>{if(!confirm(`“${p.ad}” silinsin mi? Bu işlem geri alınamaz.`))return;try{await api.sil(p.id);kapat();toast('Proje silindi.')}catch(e){alert('Silinemedi: '+e.message)}};
